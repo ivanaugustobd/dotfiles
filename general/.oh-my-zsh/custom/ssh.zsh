@@ -6,8 +6,10 @@ s() {
     t up
   fi
 
-  # kind such to have kitty hardcoded here, but leaving this for now
-  kitty +kitten ssh "$@"
+  case "$TERM" in
+    xterm-kitty) kitty +kitten ssh "$@" ;;
+    *) ssh "$@" ;;
+  esac
 
   if ! ps aux | grep '[s]sh ' 1> /dev/null; then
     t down
