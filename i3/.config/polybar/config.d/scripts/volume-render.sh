@@ -1,44 +1,39 @@
-#!/bin/bash
-# shellcheck disable=SC2016
-
-NODE_TYPE="$1"
-case "$NODE_TYPE" in
-  input) DEVICE_PATTERN=source ;;
-  output) DEVICE_PATTERN=sink ;;
-esac
+#!/usr/bin/env bash
 
 # shellcheck source=/home/codeslicer/.cache/wal/colors.sh
-[ -e ~/.cache/wal/colors.sh ] && source ~/.cache/wal/colors.sh
-ICON_COLOR="${color1:-#bd93f9}"
-TEXT_COLOR="${color7:-#ffffff}"
-
-is_muted() {
-  pulseaudio-control \
-    --node-type "$NODE_TYPE" \
-    --format '${IS_MUTED}' \
-    output | grep -i yes > /dev/null
-}
+[ -r "$HOME/.cache/wal/colors.sh" ] && source "$HOME/.cache/wal/colors.sh"
 
 render() {
-  local FORMAT
-  is_muted && FORMAT="%{F$ICON_COLOR}\$NODE_NICKNAME%{F-} %{F#707880}\${VOL_LEVEL}%%{F-}" ||
-    FORMAT="%{F$ICON_COLOR}\$NODE_NICKNAME%{F-} %{F$TEXT_COLOR}\${VOL_LEVEL}%%{F-}"
+  local color
+  local icon
+  local sink
+  local volume
 
-  pulseaudio-control \
-    --node-type "$NODE_TYPE" \
-    --format "$FORMAT" \
-    --node-nickname "alsa_input.*._USB_PnP_Sound_Device*.analog-mono: " \
-    --node-nickname "alsa_input.*Webcam*.analog-stereo: 󰖠" \
-    --node-nickname "alsa_output.*.analog-stereo: 󰓃" \
-    --node-nickname "alsa_output.*.hdmi-stereo*: 󰽟" \
-    --node-nickname "bluez_output.*: 󰋋" \
-    output
+  sink="$(pactl get-default-sink 2>/dev/null)"
+
+  if pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q 'Mute: yes'; then
+    color="${color8:-#6c7086}"
+    icon=󰖁
+  else
+    color="${color1:-#89b4fa}"
+    case "$sink" in
+      bluez_output.*|*headset*|*headphone*|*earbud*) icon=󰋋 ;;
+      *hdmi*|*displayport*) icon=󰽟 ;;
+      *) icon=󰓃 ;;
+    esac
+  fi
+
+  volume="$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | awk 'NR == 1 { print $5 }')"
+  [ -n "$volume" ] || volume='--'
+
+  printf '%%{F%s}%s%%{F-} %%{F%s}%s%%{F-}\n' \
+    "$color" "$icon" "${color7:-#ffffff}" "$volume"
 }
 
-# initial state
 render
 
-# listen for changes
-pactl subscribe 2> /dev/null | grep --line-buffered -e "on \(card\|$DEVICE_PATTERN\|server\)" | {
-  while read -r; do render; done
-}
+pactl subscribe 2>/dev/null | while read -r event; do
+  case "$event" in
+    *"sink"*|*"server"*) render ;;
+  esac
+done

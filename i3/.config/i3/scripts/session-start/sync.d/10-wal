@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# Complete before Polybar starts so it reads the restored colors.
+exec wal -R

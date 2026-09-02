@@ -50,6 +50,14 @@ extract-rar() {
   parallel 'mkdir -p -- {.} && unrar x -- {} {.}/' ::: "${files[@]}"
 }
 
+extract-tar() {
+  local -a files
+  _extract-files '*.tar' || return
+  files=( "${reply[@]}" )
+
+  parallel 'tar -xvf {}' ::: "${files[@]}"
+}
+
 extract-zip() {
   local -a files
   _extract-files '*.zip' || return
