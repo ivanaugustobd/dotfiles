@@ -6,7 +6,7 @@ export master=main
 # Aliases
 alias g-amend-all='git add . && git commit --amend --no-edit'
 alias g-amend='git commit --amend --no-edit'
-alias g-bkp-branch='git checkout -b "bkp/$(g-current-branch)"'
+alias g-backup-branch='git checkout -b "backup/$(g-current-branch)"'
 alias g-current-branch='git branch --show-current'
 alias g-fetch-all='git fetch --all --auto-gc --prune --tags --show-forced-updates --prune-tags --progress'
 alias g-init='git init && git add . && git commit -m "Initial commit"'
