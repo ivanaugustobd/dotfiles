@@ -1,0 +1,146 @@
+# Arch Linux package manifest inferred from this repository.
+#
+# Scope: packages that own a configured program, provide a command invoked by
+# the checked-in scripts/shell helpers, or supply a named font/theme. Pacman
+# resolves their library dependencies; those transitive packages are omitted.
+# AUR package names are grouped separately.
+
+# Desktop session and UI
+autotiling
+baobab
+btop
+capitaine-cursors
+dex
+dunst
+exo
+flameshot
+fontconfig
+gamemode
+gnome-keyring
+gtk3
+i3-wm
+jq
+kitty
+ksnip
+kvantum
+libnotify
+libpulse
+lxqt-policykit
+mangohud
+neovim
+noto-fonts
+nvtop
+pavucontrol
+pavucontrol-qt
+picom
+pipewire
+pipewire-pulse
+playerctl
+polybar
+qt5ct
+rofi
+speedcrunch
+tailscale
+thunar
+ttf-hack-nerd
+wireplumber
+xdg-utils
+xorg-server
+xorg-setxkbmap
+xorg-xinit
+xorg-xrdb
+xss-lock
+
+# Applications launched directly by the i3 configuration
+dbeaver
+flatpak
+signal-desktop
+telegram-desktop
+
+# Shell, deployment, and command providers
+7zip
+android-tools
+bash
+coreutils
+curl
+desktop-file-utils
+docker
+file
+findutils
+gawk
+git
+glib2
+glibc
+grep
+gzip
+iproute2
+less
+lolcat
+nodejs
+npm
+nvidia-utils
+openssh
+pacman
+pacman-contrib
+parallel
+procps-ng
+rsync
+sed
+shellcheck
+source-highlight
+stow
+sudo
+systemd
+tar
+toilet
+trash-cli
+unrar
+unzip
+util-linux
+which
+xclip
+zsh
+
+# Image and media shell helpers
+ffmpeg
+imagemagick
+inkscape
+jpegoptim
+optipng
+svgo
+yt-dlp
+
+# Applications covered only by i3 window rules (optional)
+blueman
+dolphin-emu
+drawio-desktop
+firefox
+gimp
+libreoffice-fresh
+meld
+network-manager-applet
+obs-studio
+shortwave
+steam
+
+# AUR command/config providers and rule-only applications
+1password
+arronax
+bottles
+brave-bin
+dualsensectl-git
+haguichi
+heroic-games-launcher
+i3lock-color
+paru-git
+python-pywal16
+visual-studio-code-bin
+wpgtk
+
+# Referenced dependencies that are not Arch packages:
+# - Flatpak apps: Obsidian, Postman, Protontricks, and the Steam helper target
+# - RubyGems: colorls
+# - npm dev packages: see general/.oh-my-zsh/custom/npm/packages.txt
+# - User-managed tools: Android SDK emulator, Oh My Zsh, phpenv, Pestle,
+#   Warden, m2-cli, and easyterm.py
+# - User-installed theme: la-capitaine-icon-theme / FlatColor
