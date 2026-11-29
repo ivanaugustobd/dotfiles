@@ -3,6 +3,20 @@
 ## Overview
 This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The project is organized into two main groups: **i3** (desktop environment and appearance) and **common** (general utilities).
 
+### Migration to Hyprland
+The desktop environment is currently being migrated from **i3 to Hyprland**. Treat Hyprland as the target for new desktop configuration work. The i3 configuration and X11-specific components documented below remain relevant during the transition; do not assume the migration is complete.
+
+### Hyprland Configuration Layout
+- Fuzzel is the application launcher, opened with `Super+A` and configured through `hyprland.d/variables.lua`.
+- `hyprland/.config/hypr/hyprland.lua` sets the Lua module search path and explicitly loads modules from the adjacent `hyprland.d/` directory.
+- General modules own monitors, autostart, environment variables, shared variables, core settings, animations, gestures, keybindings, layouts, and application window rules.
+- `hyprland.d/features/` groups related keybindings, window rules, workspace rules, and layer rules by feature: screenshots and smart gaps. Workspace layout and grouping rules belong in `hyprland.d/layout.lua`.
+- Keep feature-specific settings together. Animation settings, including the global enable flag, belong in `animations.lua`.
+
+### Hyprland Screenshots
+- `Print` pipes `SLURP_RECTS="" grimblast --freeze --filetype ppm save area -` into Satty. Grimblast handles freezing, area selection and overlay cleanup; Satty opens with the arrow tool, and Escape copies and exits.
+- Requires upstream grimblast (Arch AUR: grimblast-git), hyprpicker, slurp, grim, jq, satty, and wl-clipboard. Empty `SLURP_RECTS` forces rectangular selection instead of live window capture. Screenshot overlay layers have animations disabled.
+
 ## Key Components
 
 ### `i3/` Group - Desktop Environment & Appearance
@@ -22,6 +36,11 @@ This group contains configurations for cross-desktop utilities:
 - **btop**: TUI process manager configuration
 - **flameshot**: Screenshot tool configuration
 - **shellcheck**: Global linting rules for shell scripts
+
+### URL router prototype
+- `general/.local/bin/url-router` routes configured URLs through ordered named handlers.
+- Configuration lives in `general/.config/url-router/config.toml`; it discovers Slack workspaces from local Slack state and falls back to Brave.
+- This prototype is not registered with system URL associations. Keep tests/manual validation separate from activating it.
 
 ## i3 Window Manager & Desktop Environment
 

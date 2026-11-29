@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Route configured URLs to native applications."""
+import argparse
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
+
+
+def config_path():
+    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "url-router" / "config.toml"
+
+
+def load_config(path):
+    with path.open("rb") as stream:
+        return tomllib.load(stream)
+
+
+def app_command(config, app, url):
+    return [*config["applications"][app], url]
+
+
+def workspace_map(config):
+    state_file = config["slack"]["state_file"]
+    if state_file == "${XDG_CONFIG_HOME}/Slack/storage/root-state.json":
+        raw_path = str(Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "Slack/storage/root-state.json")
+    else:
+        raw_path = os.path.expandvars(os.path.expanduser(state_file))
+    try:
+        entries = json.loads(Path(raw_path).read_text()).get("workspaces", {})
+        return {str(v["domain"]).lower(): str(v.get("id", key)) for key, v in entries.items() if isinstance(v, dict) and v.get("domain") and v.get("id")}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def dotted_timestamp(raw):
+    return raw[:10] + "." + raw[10:] if re.fullmatch(r"\d{10,}", raw) else None
+
+
+def slack_handler(url, config):
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme.lower() == "slack":
+        return "slack", url
+    if parsed.scheme.lower() != "https":
+        return None
+    team = channel = timestamp = None
+    if host.endswith(".slack.com") and host not in {"slack.com", "app.slack.com"}:
+        team = workspace_map(config).get(host[:-len(".slack.com")])
+        match = re.fullmatch(r"/archives/([A-Za-z0-9]+)/p(\d{10,})", parsed.path)
+        if not team or not match:
+            return None
+        channel, raw = match.groups()
+        timestamp = dotted_timestamp(raw)
+    elif host == "app.slack.com":
+        parts = [part for part in parsed.path.split("/") if part]
+        if len(parts) < 3 or parts[0] != "client":
+            return None
+        team, channel = parts[1:3]
+        if len(parts) >= 5 and parts[3] == "thread" and parts[4].startswith(channel + "-"):
+            timestamp = dotted_timestamp(parts[4][len(channel) + 1:].replace(".", ""))
+        elif len(parts) >= 4 and parts[3].startswith("p"):
+            timestamp = dotted_timestamp(parts[3][1:])
+    else:
+        return None
+    if not team or not channel:
+        return None
+    params = {"team": team, "id": channel}
+    if timestamp:
+        params["message"] = timestamp
+    return "slack", "slack://channel?" + urlencode(params)
+
+
+HANDLERS = {"slack": slack_handler}
+
+
+def route(url, config):
+    for rule in config["rules"]:
+        handler = HANDLERS.get(rule["handler"])
+        result = handler(url, config) if handler else None
+        if result:
+            app, target = result
+            return rule["name"], app_command(config, app, target)
+    fallback = config["fallback"]
+    return fallback["name"], app_command(config, fallback["application"], url)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=config_path())
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("urls", nargs="+")
+    args = parser.parse_args(argv)
+    try:
+        config = load_config(args.config)
+        for url in args.urls:
+            rule, command = route(url, config)
+            if args.dry_run:
+                print(f"{rule}: {shlex.join(command)}")
+            else:
+                subprocess.Popen(command)
+    except (OSError, ValueError, KeyError, tomllib.TOMLDecodeError) as error:
+        print(f"url-router: {error}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

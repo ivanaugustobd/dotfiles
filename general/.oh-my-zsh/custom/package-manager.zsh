@@ -20,8 +20,18 @@ p-list-updates() {
 }
 
 p-rank-mirrors() {
-  ! which rankmirrors && sudo pacman -S --noconfirm pacman-contrib
-  curl -s 'https://archlinux.org/mirrorlist/?country=BR&protocol=http&protocol=https&ip_version=4&use_mirror_status=on' | sed -e 's/^#Server/Server/' -e '/^#/d' | rankmirrors -n 5 - | sudo tee /etc/pacman.d/mirrorlist
+  ! which reflector && sudo pacman -S --noconfirm reflector
+
+  sudo reflector \
+    --save /etc/pacman.d/mirrorlist \
+    --protocol https \
+    --country Argentina,Brazil,Chile \
+    --age 24 \
+    --fastest 5
+}
+
+p-recommended() {
+  pacman -Qi "$@"
 }
 
 p-search() {
@@ -31,7 +41,6 @@ p-search() {
 }
 
 p-upgrade() {
-  #sudo pacman -Sy &> /dev/null
   #sudo pacman -Fy &> /dev/null
   [ "$1" = "--noconfirm" ] && paru -Syu --noconfirm && return 0
   [ -z "$1" ] && paru -Syu || paru -Sy --needed "$@"

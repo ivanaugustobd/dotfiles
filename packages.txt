@@ -14,6 +14,7 @@ dex
 dunst
 exo
 flameshot
+fuzzel
 fontconfig
 gamemode
 gnome-keyring
@@ -103,11 +104,16 @@ zsh
 
 # Image and media shell helpers
 ffmpeg
+grim
+hyprpicker
 imagemagick
 inkscape
 jpegoptim
 optipng
+satty
+slurp
 svgo
+wl-clipboard
 yt-dlp
 
 # Applications covered only by i3 window rules (optional)
@@ -129,6 +135,7 @@ arronax
 bottles
 brave-bin
 dualsensectl-git
+grimblast-git
 haguichi
 heroic-games-launcher
 i3lock-color

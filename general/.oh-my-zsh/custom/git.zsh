@@ -4,15 +4,12 @@ export GIT_DEFAULT_BRANCH=master
 export master=main
 
 # Aliases
-alias g-amend-all='git add . && git commit --amend --no-edit'
 alias g-amend='git commit --amend --no-edit'
-alias g-backup-branch='git checkout -b "backup/$(g-current-branch)"'
-alias g-current-branch='git branch --show-current'
+alias g-amend-all='git add . && git commit --amend --no-edit'
+alias gb-backup='git checkout -b "backup/$(gb-current)"'
+alias gb-current='git branch --show-current'
 alias g-fetch-all='git fetch --all --auto-gc --prune --tags --show-forced-updates --prune-tags --progress'
 alias g-init='git init && git add . && git commit -m "Initial commit"'
-alias g-modified-files='g status --porcelain | grep "^ M"'
-alias g-deleted-files='g status --porcelain | grep "^ D"'
-alias g-new-files='g status --porcelain | grep "^??"'
 alias g-safe-pull="git add . && git stash && git pull --rebase && git stash pop && git reset"
 alias g-stash="git add . && git stash"
 alias g-user-setup='git config user.email 4603111+ivanaugustobd@users.noreply.github.com && git config user.name "Code Slicer"'

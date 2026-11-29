@@ -1,0 +1,14 @@
+[applications]
+slack = ["slack", "--ozone-platform=wayland"]
+brave = ["brave"]
+
+[slack]
+state_file = "${XDG_CONFIG_HOME}/Slack/storage/root-state.json"
+
+[fallback]
+name = "web"
+application = "brave"
+
+[[rules]]
+name = "slack"
+handler = "slack"
