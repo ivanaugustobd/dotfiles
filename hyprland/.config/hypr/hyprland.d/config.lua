@@ -3,11 +3,7 @@ return function()
     ---- LOOK AND FEEL ----
     -----------------------
 
-    -- Catppuccin Mocha with a blue accent and the same near-black backgrounds as VS Code.
-    local accent = "rgb(3566f0)"
-    local muted_accent = "rgba(3566f066)"
-    local teal = "rgb(94e2d5)"
-    local muted_teal = "rgba(94e2d566)"
+    local theme = require("oled-blue")
 
     -- Refer to https://wiki.hypr.land/configuring/core/config-options/
     hl.config({
@@ -17,10 +13,10 @@ return function()
 
             border_size = 2,
             col = {
-                active_border = accent,
-                inactive_border = muted_accent,
-                nogroup_border_active = accent,
-                nogroup_border = muted_accent,
+                active_border = theme.accent,
+                inactive_border = theme.muted_accent,
+                nogroup_border_active = theme.accent,
+                nogroup_border = theme.muted_accent,
             },
 
             -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -34,10 +30,10 @@ return function()
 
         group = {
             col = {
-                border_active = accent,
-                border_inactive = muted_accent,
-                border_locked_active = teal,
-                border_locked_inactive = muted_teal,
+                border_active = theme.accent,
+                border_inactive = theme.muted_accent,
+                border_locked_active = theme.teal,
+                border_locked_inactive = theme.muted_teal,
             },
             groupbar = {
                 disable_when_only = true,
@@ -50,13 +46,13 @@ return function()
                 gaps_out = 0,
                 text_padding = 8,
                 col = {
-                    active = accent,
-                    inactive = "rgba(3566f033)",
-                    locked_active = teal,
-                    locked_inactive = "rgba(94e2d533)",
+                    active = theme.accent,
+                    inactive = theme.inactive_groupbar,
+                    locked_active = theme.teal,
+                    locked_inactive = theme.locked_inactive_groupbar,
                 },
-                text_color = "rgb(ffffff)",
-                text_color_inactive = "rgb(a6adc8)",
+                text_color = theme.text,
+                text_color_inactive = theme.muted_text,
             },
         },
 
@@ -103,7 +99,7 @@ return function()
         misc = {
             disable_hyprland_logo    = true,
             disable_splash_rendering = true,
-            background_color         = "rgb(020202)",
+            background_color         = theme.background,
         },
     })
 

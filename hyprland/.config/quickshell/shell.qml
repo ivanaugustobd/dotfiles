@@ -1,10 +1,9 @@
 //@ pragma UseQApplication
-import QtQuick
 import Quickshell
 import Quickshell.Io
 
-import "bars"
-import "modules"
+import qs.bars
+import qs.modules
 
 Scope {
     id: root
@@ -20,27 +19,17 @@ Scope {
         function pin(): void  { root.pinned = !root.pinned }
     }
 
-    FloatingBar {
-        id: workspaceBar
+    Left {
         pinned: root.pinned
         forceShow: root.forceShow
-        content: WorkspaceSwitcher { sizeMultiplier: workspaceBar.sizeMultiplier }
     }
 
-    FloatingBar {
-        id: trayBar
-        rightSide: true
+    Right {
         pinned: root.pinned
         forceShow: root.forceShow
-        content: Row {
-            readonly property bool keepOpen: power.menuOpen
-            spacing: 4 * trayBar.sizeMultiplier
+    }
 
-            TrayIcons { sizeMultiplier: trayBar.sizeMultiplier }
-            PowerMenu {
-                id: power
-                sizeMultiplier: trayBar.sizeMultiplier
-            }
-        }
+    AppLauncher {
+        terminal: "foot"
     }
 }

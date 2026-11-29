@@ -1,6 +1,7 @@
 [applications]
 slack = ["slack", "--ozone-platform=wayland"]
 brave = ["brave"]
+freetube = ["flatpak", "run", "io.freetubeapp.FreeTube"]
 
 [slack]
 state_file = "${XDG_CONFIG_HOME}/Slack/storage/root-state.json"
@@ -12,3 +13,7 @@ application = "brave"
 [[rules]]
 name = "slack"
 handler = "slack"
+
+[[rules]]
+name = "youtube"
+handler = "youtube"

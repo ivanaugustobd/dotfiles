@@ -1,9 +1,11 @@
 import importlib.machinery
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).parents[1] / "general/.local/bin/url-router"
 spec = importlib.util.spec_from_loader("url_router", importlib.machinery.SourceFileLoader("url_router", str(SCRIPT)))
@@ -40,6 +42,23 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(router.route("https://acme.slack.com/archives/C456/p123456789012", self.config)[0], "web")
         self.state.unlink()
         self.assertEqual(router.route("https://acme.slack.com/archives/C456/p123456789012", self.config)[0], "web")
+
+    def test_config_home_expands_in_custom_state_paths(self):
+        home = Path(self.temp.name)
+        self.config["slack"]["state_file"] = "${XDG_CONFIG_HOME}/custom/slack.json"
+        url = "https://acme.slack.com/archives/C456/p123456789012"
+        for xdg_config_home in (None, "", str(home / "xdg")):
+            with self.subTest(xdg_config_home=xdg_config_home):
+                config_home = Path(xdg_config_home) if xdg_config_home else home / ".config"
+                state_file = config_home / "custom/slack.json"
+                state_file.parent.mkdir(parents=True, exist_ok=True)
+                state_file.write_text(self.state.read_text())
+                environment = {"HOME": str(home)}
+                if xdg_config_home is not None:
+                    environment["XDG_CONFIG_HOME"] = xdg_config_home
+                with patch.dict(os.environ, environment, clear=True):
+                    self.assertEqual(router.config_path(), config_home / "url-router/config.toml")
+                    self.assertEqual(router.route(url, self.config)[0], "slack")
 
 
 if __name__ == "__main__":

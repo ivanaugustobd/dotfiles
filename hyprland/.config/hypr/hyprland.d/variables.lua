@@ -2,6 +2,6 @@
 return {
     terminal = "foot",
     fileManager = "pcmanfm-qt",
-    menu = "fuzzel",
+    menu = "quickshell ipc call launcher toggle",
     mainMod = "SUPER",
 }

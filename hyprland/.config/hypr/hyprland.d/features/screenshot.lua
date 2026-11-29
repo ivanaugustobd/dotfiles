@@ -3,7 +3,7 @@ return function()
     hl.window_rule({
         name  = "screenshot-tool",
         match = { class = "com.gabm.satty" },
-        workspace = "8",
+        workspace = "8 silent",
         float = true,
     })
 

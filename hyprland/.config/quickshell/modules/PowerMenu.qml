@@ -1,7 +1,9 @@
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Hyprland
+
+import qs
+import qs.modules.shared
 
 Rectangle {
     id: root
@@ -11,12 +13,12 @@ Rectangle {
     implicitWidth: implicitHeight
     implicitHeight: 22 * sizeMultiplier
     radius: 4 * sizeMultiplier
-    color: pointer.containsMouse || menuOpen ? "#313244" : "transparent"
+    color: pointer.containsMouse || menuOpen ? Theme.hoverSurface : "transparent"
 
     Text {
         anchors.centerIn: parent
         text: "\uF011"
-        color: "#a6adc8"
+        color: Theme.mutedText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14 * root.sizeMultiplier
     }
@@ -49,11 +51,9 @@ Rectangle {
             onActivated: menu.visible = false
         }
 
-        Rectangle {
+        PopupSurface {
             anchors.fill: parent
-            color: "#010101"
-            border.color: "#313244"
-            radius: 6 * root.sizeMultiplier
+            sizeMultiplier: root.sizeMultiplier
 
             Column {
                 id: options
@@ -67,19 +67,10 @@ Rectangle {
                         { label: "Power Off", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
                     ]
 
-                    Button {
-                        id: actionButton
+                    MenuButton {
                         required property var modelData
                         width: options.width
                         text: modelData.label
-                        hoverEnabled: true
-
-                        background: Rectangle {
-                            implicitHeight: 30
-                            radius: 4
-                            color: actionButton.hovered ? "#3566f0" : "#181825"
-                            border.color: actionButton.visualFocus ? "#89b4fa" : "#313244"
-                        }
 
                         onClicked: {
                             menu.visible = false

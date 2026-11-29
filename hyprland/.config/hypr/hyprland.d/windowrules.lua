@@ -1,16 +1,77 @@
+local layout = require("layout")
+
+local function route(name, workspace, match, effects)
+    hl.window_rule({
+        name = name,
+        match = match,
+        workspace = workspace .. " silent",
+        tile = effects.tile,
+        float = effects.float,
+        group = effects.group,
+    })
+end
+
 return function()
+    local destinations = {
+        { name = "dev", workspace = 3, class = [[(?i)^(code(-oss|-insiders)?|com\.microsoft\.vscode(-insiders)?|dbeaver|io\.dbeaver\.dbeaver|meld|org\.gnome\.meld)$]] },
+        { name = "tools", workspace = 4, class = [[(?i)^(chatgpt|com\.openai\.chatgpt)$]] },
+        { name = "messages", workspace = 5, class = [[(?i)^(slack|com\.slack\.slack|telegramdesktop|org\.telegram\.desktop|signal(-desktop)?|org\.signal\.signal)$]] },
+        { name = "media", workspace = 6, class = [[(?i)^(mpv|io\.mpv\.mpv)$]] },
+        { name = "office", workspace = 7, class = [[(?i)^(libreoffice([.-].*)?|soffice(\.bin)?|org\.libreoffice\.libreoffice([.-].*)?)$]] },
+        { name = "graphics", workspace = 8, class = [[(?i)^(gimp([.-].*)?|org\.gimp\.gimp([.-].*)?|inkscape|org\.inkscape\.inkscape|krita|org\.kde\.krita)$]] },
+        { name = "gaming", workspace = 9, class = [[(?i)^(steam|steam_app_.*|steamwebhelper|gamescope|heroic|com\.heroicgameslauncher\.hgl|dolphin-emu|org\.dolphin_emu\.dolphin-emu|xemu|app\.xemu\.xemu)$]] },
+        { name = "system", workspace = 10, class = [[(?i)^(btop|htop|amdgpu_top|io\.github\.umio[-_]yasuno\.amdgpu_top|pavucontrol|org\.pulseaudio\.pavucontrol|blueman-(manager|adapters)|org\.blueman\.(manager|adapters)|lstopo|nm-connection-editor|org\.gnome\.(diskutility|firmware)|gnome-(disks|firmware)|qt6ct)$]] },
+    }
+
+    for _, destination in ipairs(destinations) do
+        local effects = layout.effectsFor(destination.workspace)
+        route("route-apps-to-" .. destination.name, destination.workspace, { class = destination.class }, effects)
+
+        -- Static rules can see the launch workspace before the route takes effect.
+        if not effects.group then
+            hl.window_rule({
+                name = "group-routed-apps-for-" .. destination.name,
+                match = { class = destination.class, float = false },
+                group = "override set",
+            })
+        end
+    end
+
+    local footClass = "^(foot|footclient)$"
+
+    hl.window_rule({
+        name = "float-foot",
+        match = { class = footClass },
+        float = true,
+        tile = false,
+        group = "override deny",
+    })
+
+    local systemEffects = layout.effectsFor(10)
+    hl.window_rule({
+        name = "tile-foot-on-system",
+        match = { class = footClass, workspace = "10" },
+        float = false,
+        tile = systemEffects.tile,
+        group = systemEffects.group,
+    })
+
+    -- Terminal launchers can identify the monitor by the initial window title.
+    route("route-terminal-monitors-to-system", 10, {
+        class = "^(foot|footclient|kitty)$",
+        initial_title = [[(?i)^(btop(\+\+)?|htop)$]],
+    }, {
+        float = false,
+        tile = systemEffects.tile,
+        group = systemEffects.group,
+    })
+
     -- Ignore maximize requests from every application.
     hl.window_rule({
         name  = "suppress-maximize-events",
         match = { class = ".*" },
 
         suppress_event = "maximize",
-    })
-
-    hl.window_rule({
-        name = "float-steam-secondary-windows",
-        match = { class = "^steam$", initial_title = "negative:^Steam$", xwayland = true },
-        float = true,
     })
 
     -- Prevent anonymous floating XWayland windows from stealing focus.

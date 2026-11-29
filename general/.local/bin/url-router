@@ -9,11 +9,16 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from string import Template
 from urllib.parse import urlencode, urlsplit
 
 
+def config_home():
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+
+
 def config_path():
-    return Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "url-router" / "config.toml"
+    return config_home() / "url-router" / "config.toml"
 
 
 def load_config(path):
@@ -27,10 +32,8 @@ def app_command(config, app, url):
 
 def workspace_map(config):
     state_file = config["slack"]["state_file"]
-    if state_file == "${XDG_CONFIG_HOME}/Slack/storage/root-state.json":
-        raw_path = str(Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "Slack/storage/root-state.json")
-    else:
-        raw_path = os.path.expandvars(os.path.expanduser(state_file))
+    variables = dict(os.environ, XDG_CONFIG_HOME=str(config_home()))
+    raw_path = Template(os.path.expanduser(state_file)).safe_substitute(variables)
     try:
         entries = json.loads(Path(raw_path).read_text()).get("workspaces", {})
         return {str(v["domain"]).lower(): str(v.get("id", key)) for key, v in entries.items() if isinstance(v, dict) and v.get("domain") and v.get("id")}
@@ -76,7 +79,16 @@ def slack_handler(url, config):
     return "slack", "slack://channel?" + urlencode(params)
 
 
-HANDLERS = {"slack": slack_handler}
+def youtube_handler(url, config):
+    parsed = urlsplit(url)
+    if parsed.scheme in {"http", "https"} and parsed.hostname in {
+        "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
+    }:
+        return "freetube", url
+    return None
+
+
+HANDLERS = {"slack": slack_handler, "youtube": youtube_handler}
 
 
 def route(url, config):

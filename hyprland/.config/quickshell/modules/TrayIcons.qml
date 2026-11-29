@@ -3,13 +3,16 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 
+import qs
+
 Row {
     id: root
+    required property ObjectModel items
     required property real sizeMultiplier
     spacing: 4 * sizeMultiplier
 
     Repeater {
-        model: SystemTray.items
+        model: root.items
 
         Rectangle {
             id: button
@@ -17,7 +20,7 @@ Row {
             implicitWidth: implicitHeight
             implicitHeight: 22 * root.sizeMultiplier
             radius: 4 * root.sizeMultiplier
-            color: pointer.containsMouse ? "#313244" : "transparent"
+            color: pointer.containsMouse ? Theme.hoverSurface : "transparent"
 
             IconImage {
                 anchors.centerIn: parent

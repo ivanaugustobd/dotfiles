@@ -1,0 +1,57 @@
+{
+  "name": "OLED Blue",
+  "surfaces": {
+    "background": "#000000",
+    "launcherAndBars": "#010101",
+    "qtAlternateBackground": "#151515",
+    "controls": "#181825",
+    "hoverAndBorder": "#313244",
+    "terminalSelection": "#45475a"
+  },
+  "text": {
+    "primary": "#ffffff",
+    "terminalAndLauncher": "#cdd6f4",
+    "muted": "#a6adc8",
+    "placeholder": "#9399b2",
+    "disabled": "#7f849c"
+  },
+  "accents": {
+    "activeAndSelection": "#3566f0",
+    "onActiveAndSelection": "#ffffff",
+    "linkAndFocusRing": "#89b4fa",
+    "lockedWindowGroup": "#94e2d5",
+    "urgent": "#f38ba8",
+    "onUrgent": "#000000"
+  },
+  "foot": {
+    "ansi0To7": [
+      "#45475a", "#f38ba8", "#3566f0", "#f9e2af",
+      "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de"
+    ],
+    "ansi8To15": [
+      "#585b70", "#f38ba8", "#3566f0", "#f9e2af",
+      "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"
+    ],
+    "indices16And17": ["#fab387", "#f5e0dc"]
+  },
+  "telegram": {
+    "outgoingBubble": "#142453",
+    "selectedOutgoingBubble": "#233f8e"
+  },
+  "slack": {
+    "appearance": "dark",
+    "legacyTheme": "#000000,#181825,#3566f0,#ffffff,#313244,#cdd6f4,#94e2d5,#f38ba8"
+  },
+  "signal": {
+    "appearance": "dark",
+    "sentBubbleTarget": "#3566f0",
+    "solidHueDegrees": 224,
+    "solidSaturationPercent": 86,
+    "mobileWallpaper": "#000000"
+  },
+  "discord": {
+    "baseAppearance": "dark",
+    "gradientStops": ["#000000", "#142453"],
+    "builtInFallback": "Midnight"
+  }
+}

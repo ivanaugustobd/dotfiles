@@ -14,7 +14,6 @@ dex
 dunst
 exo
 flameshot
-fuzzel
 fontconfig
 gamemode
 gnome-keyring
@@ -44,6 +43,7 @@ speedcrunch
 tailscale
 thunar
 ttf-hack-nerd
+ttf-iosevka-nerd
 wireplumber
 xdg-utils
 xorg-server

@@ -1,23 +1,21 @@
 import QtQuick
 import Quickshell.Hyprland
 
-// Icon-only workspace pills (same mapping as your old polybar/i3 bar).
+import qs
+
+// Workspace pills show the name beside the focused workspace's icon.
 Row {
     id: root
     required property real sizeMultiplier
     spacing: 4 * sizeMultiplier
 
-    readonly property color accent: "#3566f0"
-    readonly property color muted: "#a6adc8"
-    readonly property color urgent: "#f38ba8"
-
-    // id → { name, icon }  (Nerd Font glyphs)
+    // id → icon and optional label for workspaces Hyprland leaves numbered.
     readonly property var workspaceMeta: ({
         1:  { name: "www",      icon: "󰖟" },
         2:  { name: "aux",      icon: "" },
         3:  { name: "dev",      icon: "" },
         4:  { name: "tools",    icon: "󱁤" },
-        5:  { name: "im",       icon: "󰍡" },
+        5:  { name: "messages", icon: "󰍡" },
         6:  { name: "media",    icon: "" },
         7:  { name: "office",   icon: "󰈙" },
         8:  { name: "graphics", icon: "" },
@@ -34,10 +32,10 @@ Row {
         const n = (ws.name || "").toLowerCase()
         for (const id in workspaceMeta) {
             const m = workspaceMeta[id]
-            if (n === m.name || n.endsWith(": " + m.name) || n.endsWith(":" + m.name))
+            if (m.name && (n === m.name || n.endsWith(": " + m.name) || n.endsWith(":" + m.name)))
                 return m
         }
-        return { name: ws.name || String(ws.id), icon: defaultIcon }
+        return { icon: defaultIcon }
     }
 
     Repeater {
@@ -53,21 +51,36 @@ Row {
             readonly property bool focused: modelData.focused
             readonly property bool urgent: modelData.urgent === true
 
-            implicitWidth: implicitHeight
+            implicitWidth: implicitHeight + (focused ? nameText.implicitWidth + 6 * root.sizeMultiplier : 0)
             implicitHeight: 22 * root.sizeMultiplier
             radius: 4 * root.sizeMultiplier
-            color: focused ? root.accent
-                 : urgent  ? root.urgent
+            color: focused ? Theme.accent
+                 : urgent  ? Theme.urgent
                  : "transparent"
 
             Text {
                 id: iconText
-                anchors.centerIn: parent
+                anchors.left: parent.left
+                anchors.leftMargin: (parent.height - width) / 2
+                anchors.verticalCenter: parent.verticalCenter
                 text: meta.icon
-                color: focused ? "#ffffff" : urgent ? "#000000" : root.muted
+                color: focused ? Theme.accentText : urgent ? Theme.urgentText : Theme.mutedText
                 // Nerd Font — change if you use a different one
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14 * root.sizeMultiplier
+            }
+
+            Text {
+                id: nameText
+                anchors.left: parent.left
+                anchors.leftMargin: parent.height
+                anchors.verticalCenter: parent.verticalCenter
+                visible: focused
+                text: modelData.name && modelData.name !== String(modelData.id)
+                    ? modelData.name
+                    : (meta.name || String(modelData.id))
+                color: Theme.accentText
+                font.pixelSize: 12 * root.sizeMultiplier
             }
 
             MouseArea {

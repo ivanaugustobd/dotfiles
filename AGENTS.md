@@ -1,7 +1,7 @@
 # Instructions for AI Agents
 
 ## Overview
-This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The project is organized into two main groups: **i3** (desktop environment and appearance) and **common** (general utilities).
+This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The main Stow packages are **general** (shared utilities), **hyprland** (Wayland desktop), **themes** (OLED Blue), and **i3** (legacy X11 desktop).
 
 ### Migration to Hyprland
 The desktop environment is currently being migrated from **i3 to Hyprland**. Treat Hyprland as the target for new desktop configuration work. The i3 configuration and X11-specific components documented below remain relevant during the transition; do not assume the migration is complete.
@@ -9,12 +9,17 @@ The desktop environment is currently being migrated from **i3 to Hyprland**. Tre
 ### Hyprland Configuration Layout
 
 - `Super+V` detaches the active tab from its group before floating it.
-- Fuzzel is the application launcher, opened with `Super+A` and configured through `hyprland.d/variables.lua`.
+- `Super+A` opens Quickshell's `modules/AppLauncher.qml` through the launcher IPC target configured in `hyprland.d/variables.lua`.
 - `hyprland/.config/hypr/hyprland.lua` sets the Lua module search path and explicitly loads modules from the adjacent `hyprland.d/` directory.
 - General modules own monitors, autostart, environment variables, shared variables, core settings, animations, gestures, keybindings, layouts, and application window rules.
 - `hyprland.d/features/` groups related keybindings, window rules, workspace rules, and layer rules by feature: screenshots and smart gaps. Workspace layout and grouping rules belong in `hyprland.d/layout.lua`.
 - Keep feature-specific settings together. Animation settings, including the global enable flag, belong in `animations.lua`.
-- Quickshell uses a shared floating bar for the bottom-left workspace switcher and bottom-right system tray. Both peek on workspace switches and reveal on corner hover.
+- Quickshell's `bars/` contains `Left.qml`, `Right.qml`, and their shared `Common.qml`. Both bars reveal on corner hover and peek for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The widgets live in `modules/`. The right bar includes a PipeWire volume applet with scroll-to-adjust, middle-click mute, and a popup for volume and output selection.
+
+### OLED Blue
+
+- The top-level `themes/` Stow package owns the OLED Blue configs, palette, wallpaper, and Telegram theme. Stow it alongside `general` and `hyprland`.
+- Hyprland loads `hyprland.d/oled-blue.lua` from the merged Stow target. Quickshell loads the shared OLED Blue palette from `Theme.qml` alongside `shell.qml`. Reusable popup surfaces and menu buttons live in `modules/shared/` and are imported as `qs.modules.shared`. Keep colors in `Theme.qml` and reuse these controls in custom modules.
 
 ### Hyprland Screenshots
 - `Print` pipes `SLURP_RECTS="" grimblast --freeze --filetype ppm save area -` into Satty. Grimblast handles freezing, area selection and overlay cleanup; Satty opens with the arrow tool, and Escape copies and exits.
@@ -42,7 +47,7 @@ This group contains configurations for cross-desktop utilities:
 
 ### URL router prototype
 - `general/.local/bin/url-router` routes configured URLs through ordered named handlers.
-- Configuration lives in `general/.config/url-router/config.toml`; it discovers Slack workspaces from local Slack state and falls back to Brave.
+- Configuration lives in `general/.config/url-router/config.toml`. It discovers Slack workspaces from local Slack state, opens YouTube links in the FreeTube Flatpak, and falls back to Brave.
 - This prototype is not registered with system URL associations. Keep tests/manual validation separate from activating it.
 
 ## i3 Window Manager & Desktop Environment
