@@ -11,6 +11,7 @@ Scope {
     // Shared state / IPC for all bars
     property bool pinned: false
     property bool forceShow: false
+    property bool doNotDisturb: false
 
     IpcHandler {
         target: "bar"
@@ -28,6 +29,8 @@ Scope {
         id: rightBar
         pinned: root.pinned
         forceShow: root.forceShow
+        doNotDisturb: root.doNotDisturb
+        onToggleDoNotDisturb: root.doNotDisturb = !root.doNotDisturb
     }
 
     VolumeOsd {
@@ -36,6 +39,7 @@ Scope {
     }
 
     Notifications {
+        doNotDisturb: root.doNotDisturb
         bottomMargin: rightBar.bottomClearance(screen) + 6
             + (screen === volumeOsd.screen && volumeOsd.occupiedHeight > 0
                 ? volumeOsd.occupiedHeight + 6 : 0)

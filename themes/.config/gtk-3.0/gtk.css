@@ -14,6 +14,18 @@ menubar, menubar:backdrop, .menubar, .menubar:backdrop {
   background-color: @theme_bg_color;
 }
 
+/* Match tabbed panels to the surrounding window surface. */
+notebook > header,
+notebook > header:backdrop,
+notebook > stack:not(:only-child),
+notebook > stack:not(:only-child):backdrop {
+  background-color: @theme_bg_color;
+}
+
+notebook > header > tabs > tab:checked {
+  font-weight: bold;
+}
+
 dialog headerbar, window.dialog headerbar {
   background-color: @theme_bg_color;
   background-image: none;

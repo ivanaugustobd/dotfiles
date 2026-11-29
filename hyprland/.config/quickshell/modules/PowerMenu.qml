@@ -28,33 +28,26 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: menu.visible = true
+        onClicked: menu.toggleMenu()
     }
 
     Accessible.role: Accessible.Button
     Accessible.name: "Power menu"
-    Accessible.onPressAction: menu.visible = true
+    Accessible.onPressAction: menu.toggleMenu()
 
-    PopupWindow {
+    SlidingPopup {
         id: menu
-        visible: false
-        grabFocus: true
         anchor.item: root
         anchor.edges: Edges.Top | Edges.Right
         anchor.gravity: Edges.Top | Edges.Left
         implicitWidth: 140 * root.sizeMultiplier
         implicitHeight: commands.implicitHeight
-        color: "transparent"
-
-        Shortcut {
-            sequence: "Escape"
-            onActivated: menu.visible = false
-        }
 
         CommandMenu {
             id: commands
             anchors.fill: parent
             title: "Power"
+            surfaceColor: Theme.widgetPopupSurface
 
             Repeater {
                 model: [
@@ -69,7 +62,7 @@ Rectangle {
                     text: modelData.label
 
                     onClicked: {
-                        menu.visible = false
+                        menu.closeMenu()
                         modelData.run()
                     }
                 }

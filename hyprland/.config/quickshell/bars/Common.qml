@@ -19,7 +19,6 @@ Item {
 
     readonly property real sizeMultiplier: 1.25
     readonly property int peekMs: 2000
-    readonly property int slideMs: 300
     readonly property int edgeMargin: 4 * sizeMultiplier
     readonly property int bottomClearance: Math.max(0, bar.margins.bottom + bar.implicitHeight)
     readonly property var activeWorkspace: Hyprland.monitorFor(screen)?.activeWorkspace ?? null
@@ -101,10 +100,7 @@ Item {
         }
 
         Behavior on margins.bottom {
-            NumberAnimation {
-                duration: root.slideMs
-                easing.type: Easing.OutCubic
-            }
+            VerticalSlide {}
         }
 
         WlrLayershell.layer: WlrLayer.Top

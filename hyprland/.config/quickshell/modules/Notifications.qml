@@ -12,8 +12,16 @@ Scope {
     id: root
 
     required property int bottomMargin
+    required property bool doNotDisturb
     readonly property ShellScreen screen: popup.screen
     property var cards: []
+
+    onDoNotDisturbChanged: {
+        if (doNotDisturb) {
+            for (const card of cards)
+                card.notice?.expire();
+        }
+    }
 
     function removeCard(card: Item): void {
         cards = cards.filter(entry => entry !== card);
@@ -26,6 +34,9 @@ Scope {
         imageSupported: true
 
         onNotification: notification => {
+            if (root.doNotDisturb)
+                return;
+
             if (root.cards.length === 0) {
                 popup.screen = Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
                     ?? Quickshell.screens[0] ?? null;
@@ -40,7 +51,7 @@ Scope {
     PanelWindow {
         id: popup
 
-        visible: root.cards.length > 0
+        visible: !root.doNotDisturb && root.cards.length > 0
         anchors { bottom: true; right: true }
         margins { bottom: root.bottomMargin; right: 5 }
         implicitWidth: 360

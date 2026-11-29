@@ -44,6 +44,15 @@ Rectangle {
         font.pixelSize: 16 * root.sizeMultiplier
     }
 
+    Text {
+        anchors { right: parent.right; bottom: parent.bottom }
+        visible: root.audio?.muted ?? false
+        text: "\uF00D"
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.mutedText
+        font.family: "Symbols Nerd Font"
+        font.pixelSize: 8 * root.sizeMultiplier
+    }
+
     MouseArea {
         id: pointer
         anchors.fill: parent
@@ -52,7 +61,7 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton)
-                menu.visible = !menu.visible
+                menu.toggleMenu()
             else if (root.audio)
                 root.audio.muted = !root.audio.muted
         }
@@ -68,70 +77,29 @@ Rectangle {
         }
     }
 
-    Timer {
-        readonly property bool hovering: pointer.containsMouse && !pointer.pressed && !root.menuOpen
-
-        interval: 500
-        onHoveringChanged: {
-            if (hovering) {
-                restart()
-            } else {
-                stop()
-                tooltip.visible = false
-            }
-        }
-        onTriggered: tooltip.visible = true
-    }
-
-    PopupWindow {
-        id: tooltip
-        visible: false
-        grabFocus: false
-        mask: Region {}
-        anchor.item: root
-        anchor.edges: Edges.Top | Edges.Right
-        anchor.gravity: Edges.Top | Edges.Left
-        implicitWidth: tooltipLabel.implicitWidth + 16
-        implicitHeight: tooltipLabel.implicitHeight + 16
-        color: "transparent"
-
-        CommandMenu {
-            anchors { fill: parent; bottomMargin: 6 }
-
-            CommandText {
-                id: tooltipLabel
-                width: parent.width
-                height: implicitHeight + 2
-                horizontalAlignment: Text.AlignHCenter
-                text: !root.audio ? "No audio output" : root.audio.muted ? "Output muted" : root.percent + "%"
-            }
-        }
+    CommandTooltip {
+        target: root
+        hovering: pointer.containsMouse && !pointer.pressed && !root.menuOpen
+        text: !root.audio ? "No audio output" : root.audio.muted ? "Output muted" : root.percent + "%"
     }
 
     Accessible.role: Accessible.Button
     Accessible.name: "Audio controls"
-    Accessible.onPressAction: menu.visible = !menu.visible
+    Accessible.onPressAction: menu.toggleMenu()
 
-    PopupWindow {
+    SlidingPopup {
         id: menu
-        visible: false
-        grabFocus: true
         anchor.item: root
         anchor.edges: Edges.Top | Edges.Right
         anchor.gravity: Edges.Top | Edges.Left
         implicitWidth: 240 * root.sizeMultiplier
         implicitHeight: commands.implicitHeight
-        color: "transparent"
-
-        Shortcut {
-            sequence: "Escape"
-            onActivated: menu.visible = false
-        }
 
         CommandMenu {
             id: commands
             anchors.fill: parent
             title: "Audio"
+            surfaceColor: Theme.widgetPopupSurface
 
             CommandText {
                 width: commands.availableWidth
@@ -191,19 +159,24 @@ Rectangle {
                 }
             }
 
-            CommandRow {
+            Row {
                 width: commands.availableWidth
-                enabled: root.audio !== null
-                text: root.audio?.muted ? "Unmute" : "Mute"
-                onClicked: root.audio.muted = !root.audio.muted
-            }
+                spacing: 8
 
-            CommandRow {
-                width: commands.availableWidth
-                text: "Sound settings"
-                onClicked: {
-                    menu.visible = false
-                    Quickshell.execDetached(["pavucontrol"])
+                DialogueAction {
+                    width: (parent.width - parent.spacing) / 2
+                    enabled: root.audio !== null
+                    text: root.audio?.muted ? "Unmute" : "Mute"
+                    onClicked: root.audio.muted = !root.audio.muted
+                }
+
+                DialogueAction {
+                    width: (parent.width - parent.spacing) / 2
+                    text: "Sound settings"
+                    onClicked: {
+                        menu.closeMenu()
+                        Quickshell.execDetached(["pavucontrol"])
+                    }
                 }
             }
         }

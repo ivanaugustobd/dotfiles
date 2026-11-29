@@ -78,6 +78,7 @@ PanelWindow {
         id: menu
         anchors.fill: parent
         title: "Apps"
+        surfaceColor: Theme.widgetPopupSurface
 
         TextInput {
             id: search
