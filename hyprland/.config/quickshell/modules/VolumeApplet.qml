@@ -33,8 +33,7 @@ Rectangle {
 
     implicitWidth: implicitHeight
     implicitHeight: 22 * sizeMultiplier
-    radius: 4 * sizeMultiplier
-    color: pointer.containsMouse || menuOpen ? Theme.hoverSurface : "transparent"
+    color: pointer.containsMouse || menuOpen ? Theme.menuSelection : "transparent"
 
     PwObjectTracker {
         objects: root.sink ? [root.sink] : []
@@ -97,14 +96,14 @@ Rectangle {
         implicitHeight: tooltipLabel.implicitHeight + 16
         color: "transparent"
 
-        PopupSurface {
+        CommandMenu {
             anchors { fill: parent; bottomMargin: 6 }
-            sizeMultiplier: root.sizeMultiplier
 
-            Text {
+            CommandText {
                 id: tooltipLabel
-                anchors.centerIn: parent
-                color: Theme.mutedText
+                width: parent.width
+                height: implicitHeight + 2
+                horizontalAlignment: Text.AlignHCenter
                 text: !root.audio ? "No audio output" : root.audio.muted ? "Output muted" : root.percent + "%"
             }
         }
@@ -122,7 +121,7 @@ Rectangle {
         anchor.edges: Edges.Top | Edges.Right
         anchor.gravity: Edges.Top | Edges.Left
         implicitWidth: 240 * root.sizeMultiplier
-        implicitHeight: controls.implicitHeight + 24
+        implicitHeight: commands.implicitHeight
         color: "transparent"
 
         Shortcut {
@@ -130,63 +129,82 @@ Rectangle {
             onActivated: menu.visible = false
         }
 
-        PopupSurface {
+        CommandMenu {
+            id: commands
             anchors.fill: parent
-            sizeMultiplier: root.sizeMultiplier
+            title: "Audio"
 
-            Column {
-                id: controls
-                anchors { top: parent.top; left: parent.left; right: parent.right; margins: 12 }
-                spacing: 8
+            CommandText {
+                width: commands.availableWidth
+                height: Theme.menuRowHeight
+                leftPadding: 8
+                rightPadding: 8
+                text: !root.audio ? "No audio output" :
+                    root.audio.muted ? "Volume · " + root.percent + "% (muted)" : "Volume · " + root.percent + "%"
+            }
 
-                Label {
-                    text: !root.audio ? "No audio output" :
-                        root.audio.muted ? "Volume · " + root.percent + "% (muted)" : "Volume · " + root.percent + "%"
+            CommandSlider {
+                x: 8
+                width: commands.availableWidth - 16
+                enabled: root.audio !== null
+                to: 100
+                stepSize: 1
+                value: root.percent
+                onMoved: {
+                    if (root.audio)
+                        root.audio.volume = value / 100
+                }
+                Accessible.name: "Output volume"
+            }
+
+            CommandText {
+                width: commands.availableWidth
+                height: Theme.menuRowHeight
+                leftPadding: 8
+                text: "Output device"
+            }
+
+            ComboBox {
+                id: outputPicker
+                width: commands.availableWidth
+                height: Theme.menuRowHeight + 4
+                palette.dark: Theme.menuText
+                enabled: count > 0
+                model: root.outputs
+                textRole: "label"
+                currentIndex: root.outputs.findIndex(output => output.node === root.sink)
+                onActivated: index => Pipewire.preferredDefaultAudioSink = root.outputs[index].node
+                Accessible.name: "Output device"
+
+                contentItem: CommandText {
+                    leftPadding: 8
+                    rightPadding: 8
+                    text: outputPicker.displayText
                 }
 
-                Slider {
-                    width: controls.width
-                    enabled: root.audio !== null
-                    to: 100
-                    stepSize: 1
-                    value: root.percent
-                    onMoved: {
-                        if (root.audio)
-                            root.audio.volume = value / 100
-                    }
-                    Accessible.name: "Output volume"
+                delegate: CommandRow {
+                    required property var modelData
+                    required property int index
+
+                    width: ListView.view.width
+                    text: modelData.label
+                    selected: outputPicker.highlightedIndex === index
                 }
+            }
 
-                Label {
-                    text: "Output device"
-                }
+            CommandRow {
+                width: commands.availableWidth
+                enabled: root.audio !== null
+                text: root.audio?.muted ? "Unmute" : "Mute"
+                onClicked: root.audio.muted = !root.audio.muted
+            }
 
-                ComboBox {
-                    width: controls.width
-                    enabled: count > 0
-                    model: root.outputs
-                    textRole: "label"
-                    currentIndex: root.outputs.findIndex(output => output.node === root.sink)
-                    onActivated: index => Pipewire.preferredDefaultAudioSink = root.outputs[index].node
-                    Accessible.name: "Output device"
-                }
-
-                Row {
-                    spacing: 8
-
-                    MenuButton {
-                        enabled: root.audio !== null
-                        text: root.audio?.muted ? "Unmute" : "Mute"
-                        onClicked: root.audio.muted = !root.audio.muted
-                    }
-
-                    MenuButton {
-                        text: "Sound settings"
-                        onClicked: {
-                            menu.visible = false
-                            Quickshell.execDetached(["pavucontrol"])
-                        }
-                    }
+            CommandRow {
+                width: commands.availableWidth
+                text: "Sound settings"
+                onClicked: {
+                    menu.visible = false
+                    Quickshell.execDetached(["pavucontrol"])
                 }
             }
         }

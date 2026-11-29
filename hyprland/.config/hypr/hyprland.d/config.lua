@@ -13,10 +13,10 @@ return function()
 
             border_size = 2,
             col = {
-                active_border = theme.accent,
-                inactive_border = theme.muted_accent,
-                nogroup_border_active = theme.accent,
-                nogroup_border = theme.muted_accent,
+                active_border = theme.menu_selection,
+                inactive_border = theme.menu_border,
+                nogroup_border_active = theme.menu_selection,
+                nogroup_border = theme.menu_border,
             },
 
             -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -30,10 +30,10 @@ return function()
 
         group = {
             col = {
-                border_active = theme.accent,
-                border_inactive = theme.muted_accent,
-                border_locked_active = theme.teal,
-                border_locked_inactive = theme.muted_teal,
+                border_active = theme.menu_selection,
+                border_inactive = theme.menu_border,
+                border_locked_active = theme.menu_frame_highlight,
+                border_locked_inactive = theme.menu_frame_shadow,
             },
             groupbar = {
                 disable_when_only = true,
@@ -46,12 +46,12 @@ return function()
                 gaps_out = 0,
                 text_padding = 8,
                 col = {
-                    active = theme.accent,
-                    inactive = theme.inactive_groupbar,
-                    locked_active = theme.teal,
-                    locked_inactive = theme.locked_inactive_groupbar,
+                    active = theme.menu_selection,
+                    inactive = theme.menu_background,
+                    locked_active = theme.menu_frame_highlight,
+                    locked_inactive = theme.menu_frame_shadow,
                 },
-                text_color = theme.text,
+                text_color = theme.menu_selection_text,
                 text_color_inactive = theme.muted_text,
             },
         },
@@ -99,7 +99,7 @@ return function()
         misc = {
             disable_hyprland_logo    = true,
             disable_splash_rendering = true,
-            background_color         = theme.background,
+            background_color        = "rgb(020202)",
         },
     })
 

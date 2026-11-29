@@ -1,10 +1,11 @@
 return function()
-    -- Open Satty as a standalone floating window on the graphics workspace.
+    -- Keep Satty floating and ungrouped on the current workspace.
     hl.window_rule({
         name  = "screenshot-tool",
         match = { class = "com.gabm.satty" },
-        workspace = "8 silent",
         float = true,
+        tile = false,
+        group = "override deny",
     })
 
     -- Grimblast owns frozen-frame area selection and removes its overlay after capture.

@@ -9,16 +9,16 @@ Rectangle {
     id: root
     required property real sizeMultiplier
     readonly property bool menuOpen: menu.visible
+    readonly property bool highlighted: pointer.containsMouse || menuOpen
 
     implicitWidth: implicitHeight
     implicitHeight: 22 * sizeMultiplier
-    radius: 4 * sizeMultiplier
-    color: pointer.containsMouse || menuOpen ? Theme.hoverSurface : "transparent"
+    color: highlighted ? Theme.menuSelection : "transparent"
 
     Text {
         anchors.centerIn: parent
         text: "\uF011"
-        color: Theme.mutedText
+        color: root.highlighted ? Theme.menuSelectionText : Theme.mutedText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14 * root.sizeMultiplier
     }
@@ -43,7 +43,7 @@ Rectangle {
         anchor.edges: Edges.Top | Edges.Right
         anchor.gravity: Edges.Top | Edges.Left
         implicitWidth: 140 * root.sizeMultiplier
-        implicitHeight: options.implicitHeight + 12
+        implicitHeight: commands.implicitHeight
         color: "transparent"
 
         Shortcut {
@@ -51,31 +51,26 @@ Rectangle {
             onActivated: menu.visible = false
         }
 
-        PopupSurface {
+        CommandMenu {
+            id: commands
             anchors.fill: parent
-            sizeMultiplier: root.sizeMultiplier
+            title: "Power"
 
-            Column {
-                id: options
-                anchors { top: parent.top; left: parent.left; right: parent.right; margins: 6 }
-                spacing: 4
+            Repeater {
+                model: [
+                    { label: "Log Out", run: () => Hyprland.dispatch("hl.dsp.exit()") },
+                    { label: "Reboot", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
+                    { label: "Power Off", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
+                ]
 
-                Repeater {
-                    model: [
-                        { label: "Log Out", run: () => Hyprland.dispatch("hl.dsp.exit()") },
-                        { label: "Reboot", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
-                        { label: "Power Off", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
-                    ]
+                CommandRow {
+                    required property var modelData
+                    width: commands.availableWidth
+                    text: modelData.label
 
-                    MenuButton {
-                        required property var modelData
-                        width: options.width
-                        text: modelData.label
-
-                        onClicked: {
-                            menu.visible = false
-                            modelData.run()
-                        }
+                    onClicked: {
+                        menu.visible = false
+                        modelData.run()
                     }
                 }
             }

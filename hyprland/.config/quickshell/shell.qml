@@ -25,8 +25,20 @@ Scope {
     }
 
     Right {
+        id: rightBar
         pinned: root.pinned
         forceShow: root.forceShow
+    }
+
+    VolumeOsd {
+        id: volumeOsd
+        bottomMargin: rightBar.bottomClearance(screen) + 6
+    }
+
+    Notifications {
+        bottomMargin: rightBar.bottomClearance(screen) + 6
+            + (screen === volumeOsd.screen && volumeOsd.occupiedHeight > 0
+                ? volumeOsd.occupiedHeight + 6 : 0)
     }
 
     AppLauncher {

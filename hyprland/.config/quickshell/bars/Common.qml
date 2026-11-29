@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
-import qs
+import qs.modules.shared
 
 Item {
     id: root
@@ -18,10 +18,10 @@ Item {
     property alias content: contents.data
 
     readonly property real sizeMultiplier: 1.25
-    readonly property int barHeight: 32 * sizeMultiplier
     readonly property int peekMs: 2000
     readonly property int slideMs: 300
     readonly property int edgeMargin: 4 * sizeMultiplier
+    readonly property int bottomClearance: Math.max(0, bar.margins.bottom + bar.implicitHeight)
     readonly property var activeWorkspace: Hyprland.monitorFor(screen)?.activeWorkspace ?? null
     readonly property var emptyWorkspace: activeWorkspace && activeWorkspace.toplevels.values.length === 0
         ? activeWorkspace : null
@@ -122,18 +122,17 @@ Item {
                 }
             }
 
-            Rectangle {
+            CommandFrame {
                 id: pill
                 anchors.centerIn: parent
-                implicitWidth: contents.implicitWidth
-                implicitHeight: root.barHeight - 8 * root.sizeMultiplier
-                radius: 6 * root.sizeMultiplier
-                color: Theme.surface
-                border.color: Theme.border
+                implicitWidth: contents.implicitWidth + leadingInset + trailingInset
+                implicitHeight: contents.implicitHeight + leadingInset + trailingInset
 
                 Row {
                     id: contents
-                    anchors.centerIn: parent
+                    anchors { left: parent.left; top: parent.top }
+                    anchors.leftMargin: pill.leadingInset
+                    anchors.topMargin: pill.leadingInset
                     spacing: 4 * root.sizeMultiplier
                 }
             }

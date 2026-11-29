@@ -19,8 +19,7 @@ Row {
             required property SystemTrayItem modelData
             implicitWidth: implicitHeight
             implicitHeight: 22 * root.sizeMultiplier
-            radius: 4 * root.sizeMultiplier
-            color: pointer.containsMouse ? Theme.hoverSurface : "transparent"
+            color: pointer.containsMouse ? Theme.menuSelection : "transparent"
 
             IconImage {
                 anchors.centerIn: parent

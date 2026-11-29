@@ -53,10 +53,7 @@ Row {
 
             implicitWidth: implicitHeight + (focused ? nameText.implicitWidth + 6 * root.sizeMultiplier : 0)
             implicitHeight: 22 * root.sizeMultiplier
-            radius: 4 * root.sizeMultiplier
-            color: focused ? Theme.accent
-                 : urgent  ? Theme.urgent
-                 : "transparent"
+            color: focused ? Theme.menuSelection : urgent ? Theme.urgent : "transparent"
 
             Text {
                 id: iconText
@@ -64,7 +61,7 @@ Row {
                 anchors.leftMargin: (parent.height - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 text: meta.icon
-                color: focused ? Theme.accentText : urgent ? Theme.urgentText : Theme.mutedText
+                color: focused ? Theme.menuSelectionText : urgent ? Theme.urgentText : Theme.mutedText
                 // Nerd Font — change if you use a different one
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14 * root.sizeMultiplier
@@ -79,7 +76,7 @@ Row {
                 text: modelData.name && modelData.name !== String(modelData.id)
                     ? modelData.name
                     : (meta.name || String(modelData.id))
-                color: Theme.accentText
+                color: Theme.menuSelectionText
                 font.pixelSize: 12 * root.sizeMultiplier
             }
 

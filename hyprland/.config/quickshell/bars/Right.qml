@@ -10,7 +10,12 @@ Scope {
     property bool forceShow: false
     readonly property ObjectModel trayItems: SystemTray.items
 
+    function bottomClearance(screen: ShellScreen): int {
+        return panels.instances.find(panel => panel.screen === screen)?.bottomClearance ?? 0;
+    }
+
     Variants {
+        id: panels
         model: Quickshell.screens
 
         Common {

@@ -1,11 +1,10 @@
+-- Match the Soul Hackers command menu colors in Quickshell's Theme.qml.
 return {
-    accent = "rgb(3566f0)",
-    muted_accent = "rgba(3566f066)",
-    teal = "rgb(94e2d5)",
-    muted_teal = "rgba(94e2d566)",
-    inactive_groupbar = "rgba(3566f033)",
-    locked_inactive_groupbar = "rgba(94e2d533)",
-    text = "rgb(ffffff)",
+    menu_selection = "rgb(007ac5)",
+    menu_border = "rgb(506da2)",
+    menu_frame_highlight = "rgb(6f92c7)",
+    menu_frame_shadow = "rgb(172948)",
+    menu_selection_text = "rgb(e4fbff)",
     muted_text = "rgb(a6adc8)",
-    background = "rgb(020202)",
+    menu_background = "rgb(080d2c)",
 }

@@ -16,10 +16,15 @@ The desktop environment is currently being migrated from **i3 to Hyprland**. Tre
 - Keep feature-specific settings together. Animation settings, including the global enable flag, belong in `animations.lua`.
 - Quickshell's `bars/` contains `Left.qml`, `Right.qml`, and their shared `Common.qml`. Both bars reveal on corner hover and peek for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The widgets live in `modules/`. The right bar includes a PipeWire volume applet with scroll-to-adjust, middle-click mute, and a popup for volume and output selection.
 
+### Hyprland Notifications
+
+- Quickshell serves desktop notifications through `modules/Notifications.qml`. Run one notification server per session so Quickshell can own `org.freedesktop.Notifications`.
+- `modules/VolumeOsd.qml` shows output volume and mute changes from PipeWire. The output volume keys also call its IPC target so the gauge appears at volume limits. The gauge and volume slider share `modules/shared/CommandMeter.qml`.
+
 ### OLED Blue
 
 - The top-level `themes/` Stow package owns the OLED Blue configs, palette, wallpaper, and Telegram theme. Stow it alongside `general` and `hyprland`.
-- Hyprland loads `hyprland.d/oled-blue.lua` from the merged Stow target. Quickshell loads the shared OLED Blue palette from `Theme.qml` alongside `shell.qml`. Reusable popup surfaces and menu buttons live in `modules/shared/` and are imported as `qs.modules.shared`. Keep colors in `Theme.qml` and reuse these controls in custom modules.
+- Hyprland loads `hyprland.d/oled-blue.lua` from the merged Stow target. Quickshell loads the shared OLED Blue palette from `Theme.qml` alongside `shell.qml`. The launcher, power menu, and volume applet use the command-menu frame, heading, typography, and selection rows in `modules/shared/`, imported as `qs.modules.shared`. Keep menu colors, font, and row height in `Theme.qml`.
 
 ### Hyprland Screenshots
 - `Print` pipes `SLURP_RECTS="" grimblast --freeze --filetype ppm save area -` into Satty. Grimblast handles freezing, area selection and overlay cleanup; Satty opens with the arrow tool, and Escape copies and exits.
