@@ -10,7 +10,16 @@ return function(programs)
     hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
     hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
     hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-    hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+    hl.bind(mainMod .. " + V", function()
+        local window = hl.get_active_window()
+        if not window then return end
+
+        local group = window.group
+        if not window.floating and group then
+            group:remove(window)
+        end
+        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = window }))
+    end)
 
     hl.bind(mainMod .. " + Comma", hl.dsp.exec_cmd("code ~/.dotfiles"))
     hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))

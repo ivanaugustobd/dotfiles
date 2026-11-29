@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 
 import "bars"
+import "modules"
 
 Scope {
     id: root
@@ -19,15 +20,27 @@ Scope {
         function pin(): void  { root.pinned = !root.pinned }
     }
 
-    // ── Bars ──────────────────────────────────────────────────────────
-    // Each bar is self-contained and loads its own modules.
-    LeftBar {
+    FloatingBar {
+        id: workspaceBar
         pinned: root.pinned
         forceShow: root.forceShow
+        content: WorkspaceSwitcher { sizeMultiplier: workspaceBar.sizeMultiplier }
     }
 
-    // RightBar {
-    //     pinned: root.pinned
-    //     forceShow: root.forceShow
-    // }
+    FloatingBar {
+        id: trayBar
+        rightSide: true
+        pinned: root.pinned
+        forceShow: root.forceShow
+        content: Row {
+            readonly property bool keepOpen: power.menuOpen
+            spacing: 4 * trayBar.sizeMultiplier
+
+            TrayIcons { sizeMultiplier: trayBar.sizeMultiplier }
+            PowerMenu {
+                id: power
+                sizeMultiplier: trayBar.sizeMultiplier
+            }
+        }
+    }
 }

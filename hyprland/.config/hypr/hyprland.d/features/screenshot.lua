@@ -3,9 +3,8 @@ return function()
     hl.window_rule({
         name  = "screenshot-tool",
         match = { class = "com.gabm.satty" },
-        workspace = "7",
+        workspace = "8",
         float = true,
-        group = "override barred",
     })
 
     -- Grimblast owns frozen-frame area selection and removes its overlay after capture.

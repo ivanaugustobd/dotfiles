@@ -19,8 +19,8 @@ return function()
             col = {
                 active_border = accent,
                 inactive_border = muted_accent,
-                nogroup_border_active = "rgb(fab387)",
-                nogroup_border = "rgba(fab38766)",
+                nogroup_border_active = accent,
+                nogroup_border = muted_accent,
             },
 
             -- Set to true to enable resizing windows by clicking and dragging on borders and gaps

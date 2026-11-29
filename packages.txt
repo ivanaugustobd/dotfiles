@@ -6,10 +6,10 @@
 # AUR package names are grouped separately.
 
 # Desktop session and UI
+adwaita-icon-theme
 autotiling
 baobab
 btop
-capitaine-cursors
 dex
 dunst
 exo
@@ -150,4 +150,3 @@ wpgtk
 # - npm dev packages: see general/.oh-my-zsh/custom/npm/packages.txt
 # - User-managed tools: Android SDK emulator, Oh My Zsh, phpenv, Pestle,
 #   Warden, m2-cli, and easyterm.py
-# - User-installed theme: la-capitaine-icon-theme / FlatColor

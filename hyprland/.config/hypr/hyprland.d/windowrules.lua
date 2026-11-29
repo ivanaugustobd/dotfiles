@@ -7,6 +7,12 @@ return function()
         suppress_event = "maximize",
     })
 
+    hl.window_rule({
+        name = "float-steam-secondary-windows",
+        match = { class = "^steam$", initial_title = "negative:^Steam$", xwayland = true },
+        float = true,
+    })
+
     -- Prevent anonymous floating XWayland windows from stealing focus.
     hl.window_rule({
         name  = "fix-xwayland-drags",

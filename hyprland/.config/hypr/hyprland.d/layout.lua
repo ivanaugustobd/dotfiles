@@ -5,4 +5,10 @@ return function()
         match = { float = false },
         group = "set",
     })
+
+    hl.window_rule({
+        name = "keep-floating-windows-ungrouped",
+        match = { float = true },
+        group = "override deny",
+    })
 end

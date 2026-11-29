@@ -4,7 +4,8 @@ import Quickshell.Hyprland
 // Icon-only workspace pills (same mapping as your old polybar/i3 bar).
 Row {
     id: root
-    spacing: 4
+    required property real sizeMultiplier
+    spacing: 4 * sizeMultiplier
 
     readonly property color accent: "#3566f0"
     readonly property color muted: "#a6adc8"
@@ -52,9 +53,9 @@ Row {
             readonly property bool focused: modelData.focused
             readonly property bool urgent: modelData.urgent === true
 
-            implicitWidth: iconText.implicitWidth + 12
-            implicitHeight: 22
-            radius: 4
+            implicitWidth: implicitHeight
+            implicitHeight: 22 * root.sizeMultiplier
+            radius: 4 * root.sizeMultiplier
             color: focused ? root.accent
                  : urgent  ? root.urgent
                  : "transparent"
@@ -66,7 +67,7 @@ Row {
                 color: focused ? "#ffffff" : urgent ? "#000000" : root.muted
                 // Nerd Font — change if you use a different one
                 font.family: "Symbols Nerd Font"
-                font.pixelSize: 14
+                font.pixelSize: 14 * root.sizeMultiplier
             }
 
             MouseArea {
