@@ -5,8 +5,8 @@ import qs.modules
 
 Scope {
     id: root
-    property bool pinned: false
-    property bool forceShow: false
+    property bool pinned
+    property bool forceShow
 
     Variants {
         model: Quickshell.screens

@@ -11,10 +11,11 @@ Item {
     required property ShellScreen screen
     required property int edge
     required property string layerNamespace
-    property bool pinned: false
-    property bool forceShow: false
-    property bool keepOpen: false
-    property bool peekOnWorkspaceSwitch: false
+    property bool pinned
+    property bool forceShow
+    property bool keepOpen
+    property bool peekOnWorkspaceSwitch
+    property int horizontalContentPadding
     property alias content: contents.data
 
     readonly property real sizeMultiplier: 1.25
@@ -25,11 +26,18 @@ Item {
     readonly property var emptyWorkspace: activeWorkspace && activeWorkspace.toplevels.values.length === 0
         ? activeWorkspace : null
 
-    property bool revealed: false
+    property bool revealed
     readonly property bool shouldShow: pinned || forceShow || keepOpen || revealed || emptyWorkspacePeek.running
 
     function peek(): void {
         revealed = true
+        peekTimer.interval = root.peekMs
+        peekTimer.restart()
+    }
+
+    function peekFor(durationMs: int): void {
+        revealed = true
+        peekTimer.interval = durationMs
         peekTimer.restart()
     }
 
@@ -73,7 +81,6 @@ Item {
 
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: root.layerNamespace + "-trigger"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         MouseArea {
             anchors.fill: parent
@@ -103,9 +110,7 @@ Item {
             VerticalSlide {}
         }
 
-        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: root.layerNamespace + "-bar"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         Item {
             anchors.fill: parent
@@ -122,14 +127,14 @@ Item {
                 id: pill
                 anchors.centerIn: parent
                 implicitWidth: contents.implicitWidth + leadingInset + trailingInset
+                    + 2 * root.horizontalContentPadding
                 implicitHeight: contents.implicitHeight + leadingInset + trailingInset
 
                 Row {
                     id: contents
                     anchors { left: parent.left; top: parent.top }
-                    anchors.leftMargin: pill.leadingInset
+                    anchors.leftMargin: pill.leadingInset + root.horizontalContentPadding
                     anchors.topMargin: pill.leadingInset
-                    spacing: 4 * root.sizeMultiplier
                 }
             }
         }

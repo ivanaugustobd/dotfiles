@@ -7,7 +7,7 @@ Scope {
     required property Item target
     required property bool hovering
     required property string text
-    property bool delayElapsed: false
+    property bool delayElapsed
 
     onHoveringChanged: {
         if (!hovering)
@@ -23,7 +23,6 @@ Scope {
     PopupWindow {
         id: tooltip
         visible: root.hovering && root.delayElapsed
-        grabFocus: false
         mask: Region {}
         anchor.item: root.target
         anchor.edges: Edges.Top | Edges.Right

@@ -9,12 +9,14 @@ The desktop environment is currently being migrated from **i3 to Hyprland**. Tre
 ### Hyprland Configuration Layout
 
 - `Super+V` detaches the active tab from its group before floating it.
+- `Super+-` stashes the active window as a floating window when the scratchpad is empty, then shows or hides the scratchpad on subsequent presses.
+- `Alt+Tab` cycles windows on the current workspace in group tab order, moving to the next group or standalone window at the end of a group. Shift reverses the cycle.
 - `Super+A` opens Quickshell's `modules/AppLauncher.qml` through the launcher IPC target configured in `hyprland.d/variables.lua`.
 - `hyprland/.config/hypr/hyprland.lua` sets the Lua module search path and explicitly loads modules from the adjacent `hyprland.d/` directory.
 - General modules own monitors, autostart, environment variables, shared variables, core settings, animations, gestures, keybindings, layouts, and application window rules.
 - `hyprland.d/features/` groups related keybindings, window rules, workspace rules, and layer rules by feature: screenshots and smart gaps. Workspace layout and grouping rules belong in `hyprland.d/layout.lua`.
 - Keep feature-specific settings together. Animation settings, including the global enable flag, belong in `animations.lua`.
-- Quickshell's `bars/` contains `Left.qml`, `Right.qml`, and their shared `Common.qml`. Both bars reveal on corner hover and peek for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The widgets live in `modules/`. The right bar includes a PipeWire volume applet with scroll-to-adjust, middle-click mute, and a popup for volume and output selection.
+- Quickshell's `bars/` contains `Left.qml`, `Center.qml`, `Right.qml`, and their shared `Common.qml`. Each bar reveals on hover at its section of the bottom edge and peeks for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The center bar displays local time by default, toggles between time and date on click via `modules/Clock.qml`, and peeks for one minute at the start of each hour. The right bar includes a PipeWire volume applet with scroll-to-adjust, middle-click mute, and a popup for volume and output selection.
 
 ### Hyprland Notifications
 

@@ -6,13 +6,17 @@ import qs
 Button {
     id: root
 
-    property bool selected: false
+    property bool selected
     property string iconSource
     readonly property bool highlightedRow: enabled && (selected || hovered || visualFocus || down)
 
     hoverEnabled: true
     implicitHeight: Theme.menuRowHeight
     padding: 0
+
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
 
     background: Rectangle {
         color: root.highlightedRow ? Theme.menuSelection : "transparent"

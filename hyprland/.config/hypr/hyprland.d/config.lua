@@ -14,9 +14,9 @@ return function()
             border_size = 2,
             col = {
                 active_border = theme.menu_selection,
-                inactive_border = theme.menu_border,
+                inactive_border = theme.inactive_background,
                 nogroup_border_active = theme.menu_selection,
-                nogroup_border = theme.menu_border,
+                nogroup_border = theme.inactive_background,
             },
 
             -- Set to true to enable resizing windows by clicking and dragging on borders and gaps
@@ -31,7 +31,7 @@ return function()
         group = {
             col = {
                 border_active = theme.menu_selection,
-                border_inactive = theme.menu_border,
+                border_inactive = theme.inactive_background,
                 border_locked_active = theme.menu_frame_highlight,
                 border_locked_inactive = theme.menu_frame_shadow,
             },
@@ -47,7 +47,7 @@ return function()
                 text_padding = 8,
                 col = {
                     active = theme.menu_selection,
-                    inactive = theme.menu_background,
+                    inactive = theme.inactive_background,
                     locked_active = theme.menu_frame_highlight,
                     locked_inactive = theme.menu_frame_shadow,
                 },
@@ -63,6 +63,11 @@ return function()
             dim_inactive     = false,
             shadow           = { enabled = false },
             blur             = { enabled = false },
+        },
+
+        xwayland = {
+            -- Expose native display modes to XWayland games on HiDPI outputs.
+            force_zero_scaling = true,
         },
 
         render = {
@@ -123,6 +128,12 @@ return function()
                 natural_scroll = true,
             },
         },
+    })
+
+    -- Keep the DualSense touchpad from controlling the desktop cursor.
+    hl.device({
+        name = "dualsense-wireless-controller-touchpad",
+        enabled = false,
     })
 
 end

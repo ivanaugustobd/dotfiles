@@ -10,6 +10,10 @@ Button {
     horizontalPadding: 9
     verticalPadding: 4
 
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
+
     background: Rectangle {
         color: button.down || button.hovered || button.visualFocus
             ? Theme.notificationActionActive : "transparent"

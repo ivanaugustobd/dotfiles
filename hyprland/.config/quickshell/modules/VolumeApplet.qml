@@ -143,6 +143,10 @@ Rectangle {
                 onActivated: index => Pipewire.preferredDefaultAudioSink = root.outputs[index].node
                 Accessible.name: "Output device"
 
+                HoverHandler {
+                    cursorShape: Qt.PointingHandCursor
+                }
+
                 contentItem: CommandText {
                     leftPadding: 8
                     rightPadding: 8

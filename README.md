@@ -15,7 +15,7 @@ The [Soul Hackers palette](themes/.local/share/soul-hackers/soul-hackers-palette
 - Foot uses a black background with Soul Hackers ANSI, cursor, and selection colors.
 - GTK uses stock Adwaita Dark with color overrides in `~/.config/gtk-3.0/gtk.css` and `~/.config/gtk-4.0/gtk.css`. Set the desktop color scheme to `prefer-dark` for libadwaita apps.
 - Qt uses Fusion, `~/.config/qt6ct/colors/soul-hackers.conf`, and `~/.config/qt6ct/qss/soul-hackers.qss` for black tab widgets, blue context-menu borders, and blue focused menu items. Check `color_scheme_path` and `stylesheets` in `~/.config/qt6ct/qt6ct.conf` if your home directory differs.
-- GTK, Qt, and Quickshell use the `Adwaita` icon theme.
+- GTK and Qt use the `Adwaita` icon theme. Quickshell uses the `Soul-Hackers` icon theme, which inherits Adwaita and provides light variants of the symbolic menu icons from Adwaita and Blueman.
 
 ### Chat apps
 

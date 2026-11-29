@@ -9,8 +9,8 @@ import qs
 
 Scope {
     id: root
-    property bool pinned: false
-    property bool forceShow: false
+    property bool pinned
+    property bool forceShow
     required property bool doNotDisturb
     signal toggleDoNotDisturb()
     readonly property ObjectModel trayItems: SystemTray.items
@@ -46,6 +46,10 @@ Scope {
                     hoverEnabled: true
                     onClicked: root.toggleDoNotDisturb()
                     Accessible.name: dndTooltip.text
+
+                    HoverHandler {
+                        cursorShape: Qt.PointingHandCursor
+                    }
 
                     CommandTooltip {
                         id: dndTooltip

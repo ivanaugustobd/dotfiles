@@ -5,7 +5,7 @@ import Quickshell
 
 Singleton {
     readonly property color focusRing: "#a6c6ff"
-    readonly property color mutedText: "#ffffff"
+    readonly property color mutedText: "#a8bde0"
     readonly property color urgent: "#ffcf7a"
     readonly property color urgentText: "#000000"
 
@@ -20,6 +20,7 @@ Singleton {
     readonly property color menuHeadingText: "#354777"
     readonly property color menuText: "#f2f5ff"
     readonly property color menuSelection: "#007ac5"
+    readonly property color inactiveBackground: "#080d2c"
     readonly property color menuSelectionText: "#ffffff"
 
     readonly property color notificationSurface: menuSurface
@@ -28,7 +29,7 @@ Singleton {
     readonly property color notificationTitleStrip: "#18345d"
     readonly property color notificationSource: "#738fb0"
     readonly property color notificationUrgent: "#ffcf7a"
-    readonly property color notificationActionActive: "#006baa"
+    readonly property color notificationActionActive: menuSelection
 
     readonly property color meterTrack: "#080d2c"
     readonly property color meterLow: "#ef6243"

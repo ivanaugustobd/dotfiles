@@ -6,7 +6,7 @@ QMenu {
 
 QMenu::item:selected {
     background-color: #007ac5;
-    color: #e4fbff;
+    color: #ffffff;
 }
 
 QTabWidget,
@@ -18,7 +18,7 @@ QTabBar::tab {
 
 QTabBar::tab {
     padding: 4px 10px;
-    border-bottom: 2px solid transparent;
+    border-bottom: 2px solid #080d2c;
 }
 
 QTabBar::tab:selected {

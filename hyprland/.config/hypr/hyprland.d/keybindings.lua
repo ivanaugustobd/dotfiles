@@ -32,6 +32,56 @@ return function(programs)
     hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
     hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
+    -- Keep each group's tabs together in the workspace cycle.
+    local function cycleWindow(step)
+        local active = hl.get_active_window()
+        local workspace = active and active.workspace or hl.get_active_workspace()
+        if not workspace then return end
+
+        local targets = {}
+        local seenGroups = {}
+        local activeIndex
+        local function addTarget(window, groupIndex)
+            targets[#targets + 1] = { window = window, groupIndex = groupIndex }
+            if active and window.address == active.address then
+                activeIndex = #targets
+            end
+        end
+
+        for _, window in ipairs(hl.get_workspace_windows(workspace)) do
+            local group = window.group
+            if group then
+                local members = group.members
+                local first = members[1]
+                if first and not seenGroups[first.address] then
+                    seenGroups[first.address] = true
+                    for index, member in ipairs(members) do
+                        if member.mapped then addTarget(member, index) end
+                    end
+                end
+            elseif window.mapped and not window.hidden then
+                addTarget(window)
+            end
+        end
+
+        if #targets == 0 then return end
+        local start = activeIndex or (step == 1 and 0 or 1)
+        local target = targets[(start - 1 + step) % #targets + 1]
+        if target.groupIndex then
+            local group = target.window.group
+            hl.dispatch(hl.dsp.focus({ window = group.current }))
+            hl.dispatch(hl.dsp.group.active({ window = target.window, index = target.groupIndex }))
+        else
+            hl.dispatch(hl.dsp.focus({ window = target.window }))
+        end
+    end
+    hl.bind("ALT + TAB",         function() cycleWindow(1) end)
+    hl.bind("ALT + SHIFT + TAB", function() cycleWindow(-1) end)
+
+    -- Cycle workspaces with mainMod + Tab (and reverse with Shift).
+    hl.bind(mainMod .. " + TAB",             hl.dsp.focus({ workspace = "e+1" }))
+    hl.bind(mainMod .. " + SHIFT + TAB",     hl.dsp.focus({ workspace = "e-1" }))
+
     -- Switch workspaces with mainMod + [0-9]
     -- Move active window to a workspace with mainMod + SHIFT + [0-9]
     for i = 1, 10 do
@@ -40,9 +90,24 @@ return function(programs)
         hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i, follow = false }))
     end
 
-    -- Example special workspace (scratchpad)
-    hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("magic"))
-    hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+    -- Stash the active window when the scratchpad is empty, otherwise toggle it.
+    hl.bind(mainMod .. " + minus", function()
+        local scratchpad = hl.get_workspace("special:magic")
+        if scratchpad and (scratchpad.visible or not scratchpad.is_empty) then
+            hl.dispatch(hl.dsp.workspace.toggle_special("magic"))
+            return
+        end
+
+        local window = hl.get_active_window()
+        if not window then return end
+
+        local group = window.group
+        if group then group:remove(window) end
+        if not window.floating then
+            hl.dispatch(hl.dsp.window.float({ action = "toggle", window = window }))
+        end
+        hl.dispatch(hl.dsp.window.move({ window = window, workspace = "special:magic", follow = false }))
+    end)
 
     -- Scroll through existing workspaces with mainMod + scroll
     hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))

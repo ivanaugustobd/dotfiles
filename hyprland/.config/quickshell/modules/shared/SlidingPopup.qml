@@ -5,11 +5,10 @@ PopupWindow {
     id: root
 
     default property alias contents: slideContent.data
-    property bool requestedOpen: false
-    property bool waitingForFrame: false
-    property real reveal: 0
+    property bool requestedOpen
+    property bool waitingForFrame
+    property real reveal
 
-    visible: false
     grabFocus: true
     color: "transparent"
 

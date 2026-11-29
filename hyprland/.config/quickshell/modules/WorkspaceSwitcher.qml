@@ -7,7 +7,6 @@ import qs
 Row {
     id: root
     required property real sizeMultiplier
-    spacing: 4 * sizeMultiplier
 
     // id → icon and optional label for workspaces Hyprland leaves numbered.
     readonly property var workspaceMeta: ({
@@ -53,7 +52,7 @@ Row {
 
             implicitWidth: implicitHeight + (focused ? nameText.implicitWidth + 6 * root.sizeMultiplier : 0)
             implicitHeight: 22 * root.sizeMultiplier
-            color: focused ? Theme.menuSelection : urgent ? Theme.urgent : "transparent"
+            color: focused ? Theme.menuSelection : urgent ? Theme.urgent : Theme.inactiveBackground
 
             Text {
                 id: iconText

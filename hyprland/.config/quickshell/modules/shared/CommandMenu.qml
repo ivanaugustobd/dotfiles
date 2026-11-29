@@ -9,7 +9,7 @@ Control {
     default property alias entries: body.data
     property string title
     property color surfaceColor: Theme.menuSurface
-    property int headingSpacing: 0
+    property int headingSpacing
     implicitHeight: panel.implicitHeight + topPadding + bottomPadding
     padding: 4
 

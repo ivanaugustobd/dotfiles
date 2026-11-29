@@ -19,7 +19,7 @@ Scope {
     readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property PwNodeAudio outputAudio: sink?.ready ? sink.audio : null
     readonly property PwNodeAudio inputAudio: source?.ready ? source.audio : null
-    property bool showingInput: false
+    property bool showingInput
     readonly property PwNodeAudio audio: showingInput ? inputAudio : outputAudio
 
     function show(input: bool): void {
@@ -79,7 +79,6 @@ Scope {
 
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "quickshell-volume-osd"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         CommandMenu {
             id: frame

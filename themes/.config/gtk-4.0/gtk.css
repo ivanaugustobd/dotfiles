@@ -2,7 +2,7 @@
 :root {
   --window-bg-color: #000000;
   --view-bg-color: #000000;
-  --accent-bg-color: #006baa;
+  --accent-bg-color: #007ac5;
   --accent-fg-color: #ffffff;
   --accent-color: #a6c6ff;
 }
@@ -13,6 +13,11 @@ window.background, .view, iconview, textview > text, entry {
 }
 
 .view:selected, iconview:selected, selection, selection:focus-within {
-  background-color: #006baa;
+  background-color: #007ac5;
   color: #ffffff;
+}
+
+.view:selected:backdrop, iconview:selected:backdrop, selection:backdrop {
+  background-color: #080d2c;
+  color: #a8bde0;
 }

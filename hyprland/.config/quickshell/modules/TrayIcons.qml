@@ -9,7 +9,6 @@ Row {
     id: root
     required property ObjectModel items
     required property real sizeMultiplier
-    spacing: 4 * sizeMultiplier
 
     Repeater {
         model: root.items

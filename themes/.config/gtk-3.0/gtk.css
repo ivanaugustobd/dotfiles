@@ -3,10 +3,10 @@
 @define-color theme_base_color #000000;
 @define-color theme_unfocused_bg_color #000000;
 @define-color theme_unfocused_base_color #000000;
-@define-color theme_selected_bg_color #006baa;
+@define-color theme_selected_bg_color #007ac5;
 @define-color theme_selected_fg_color #ffffff;
-@define-color theme_unfocused_selected_bg_color #006baa;
-@define-color theme_unfocused_selected_fg_color #ffffff;
+@define-color theme_unfocused_selected_bg_color #080d2c;
+@define-color theme_unfocused_selected_fg_color #a8bde0;
 
 window.background, window.background:backdrop,
 dialog, dialog:backdrop,
@@ -38,4 +38,9 @@ dialog headerbar, window.dialog headerbar {
 .view:selected, iconview:selected, selection {
   background-color: @theme_selected_bg_color;
   color: @theme_selected_fg_color;
+}
+
+.view:selected:backdrop, iconview:selected:backdrop, selection:backdrop {
+  background-color: @theme_unfocused_selected_bg_color;
+  color: @theme_unfocused_selected_fg_color;
 }

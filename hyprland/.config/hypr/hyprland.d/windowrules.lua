@@ -112,6 +112,15 @@ return function()
         float = true,
     })
 
+    -- Keep PCManFM-Qt's Preferences dialog separate from its file manager window.
+    hl.window_rule({
+        name  = "float-pcmanfm-qt-preferences",
+        match = { class = "^pcmanfm-qt$", initial_title = "^Preferences$" },
+        float = true,
+        tile = false,
+        group = "override deny",
+    })
+
     -- Keep Bluetooth utilities floating on the workspace where they are opened.
     hl.window_rule({
         name  = "float-bluetooth-utilities",

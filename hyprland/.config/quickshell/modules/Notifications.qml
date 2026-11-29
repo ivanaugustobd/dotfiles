@@ -14,6 +14,7 @@ Scope {
     required property int bottomMargin
     required property bool doNotDisturb
     readonly property ShellScreen screen: popup.screen
+    readonly property var windows: Hyprland.toplevels.values
     property var cards: []
 
     onDoNotDisturbChanged: {
@@ -26,6 +27,51 @@ Scope {
     function removeCard(card: Item): void {
         cards = cards.filter(entry => entry !== card);
         card.destroy();
+    }
+
+    function appIdentity(value: string): string {
+        return value.trim().toLowerCase().replace(/\.desktop$/, "");
+    }
+
+    function focusNotificationApp(notice: Notification): void {
+        const desktopId = notice.desktopEntry.trim().replace(/\.desktop$/i, "");
+        const appName = appIdentity(notice.appName);
+        let entry = DesktopEntries.byId(desktopId) ?? DesktopEntries.byId(appName);
+        if (!entry && appName) {
+            const entries = DesktopEntries.applications.values.filter(app => appIdentity(app.name) === appName);
+            if (entries.length === 1)
+                entry = entries[0];
+        }
+
+        const identities = [desktopId, entry?.startupClass ?? "", entry?.id ?? "", appName]
+            .map(value => appIdentity(value)).filter(Boolean);
+        const candidates = Array.from(new Set(identities), identity => [identity]);
+        // Some senders use a name that differs from their desktop entry and window class.
+        const aliases = [
+            ["chatgpt", "codex", "codex desktop", "com.openai.chatgpt"],
+            ["signal", "signal desktop", "signal-desktop", "org.signal.signal"],
+        ];
+        candidates.push(...aliases.filter(group => group.some(alias => identities.includes(alias))));
+
+        for (const classes of candidates) {
+            const matches = windows.filter(window => {
+                const client = window.lastIpcObject;
+                return window.workspace && client && client.acceptsInput !== false
+                    && (classes.includes(appIdentity(client.class ?? ""))
+                        || classes.includes(appIdentity(client.initialClass ?? "")));
+            });
+            if (matches.length === 0)
+                continue;
+
+            const window = matches.find(match => match === Hyprland.activeToplevel) ?? matches[0];
+            // The notification identifies an app, so different workspaces are ambiguous.
+            if (matches.every(match => match.workspace === window.workspace)) {
+                const address = window.lastIpcObject.address;
+                if (/^0x[0-9a-f]+$/i.test(address))
+                    Hyprland.dispatch(`hl.dsp.focus({ window = "address:${address}" })`);
+            }
+            return;
+        }
     }
 
     NotificationServer {
@@ -53,15 +99,15 @@ Scope {
 
         visible: !root.doNotDisturb && root.cards.length > 0
         anchors { bottom: true; right: true }
-        margins { bottom: root.bottomMargin; right: 5 }
+        margins.right: 5
         implicitWidth: 360
-        implicitHeight: stack.implicitHeight
+        // Resize with the clearance so the layer surface updates even when only the offset changes.
+        implicitHeight: stack.implicitHeight + root.bottomMargin
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
+        mask: Region { item: stack }
 
-        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "quickshell-notifications"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
         Column {
             id: stack
@@ -76,9 +122,8 @@ Scope {
                     required property Notification notice
 
                     readonly property bool critical: notice?.urgency === NotificationUrgency.Critical
-                    readonly property real timeout: notice?.expireTimeout ?? -1
                     readonly property int cornerRadius: 7
-                    property bool closing: false
+                    property bool closing
                     readonly property int stackIndex: root.cards.indexOf(card)
                     readonly property bool shown: !closing && stackIndex >= 0
                         && stackIndex >= root.cards.length - 4
@@ -117,11 +162,17 @@ Scope {
                         color: Theme.notificationSurface
                     }
 
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: card.shown
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: card.notice?.dismiss()
+                    }
+
                     Timer {
                         id: expiry
-                        interval: card.timeout > 0 ? Math.max(5000, card.timeout)
-                            : card.critical ? 0 : 5000
-                        running: !card.closing && card.timeout !== 0 && interval > 0 && !hover.hovered
+                        interval: card.notice?.urgency === NotificationUrgency.Low ? 5000 : 15000
+                        running: card.notice !== null && !card.closing && !card.critical && !hover.hovered
                         onTriggered: card.notice?.expire()
                     }
 
@@ -149,6 +200,8 @@ Scope {
 
                     contentItem: Column {
                         id: dialogue
+                        // Keep the action buttons above the card's dismissal area.
+                        z: 1
                         spacing: 10
 
                         Rectangle {
@@ -215,12 +268,14 @@ Scope {
 
                             readonly property real choiceWidth: (width - columnSpacing) / columns
 
+                            visible: actions.count > 0
                             width: dialogue.width
                             columns: 2
                             columnSpacing: 8
                             rowSpacing: 2
 
                             Repeater {
+                                id: actions
                                 model: card.notice?.actions ?? []
 
                                 delegate: DialogueAction {
@@ -229,15 +284,12 @@ Scope {
                                     width: actionGrid.choiceWidth
                                     enabled: !card.closing
                                     text: modelData.text || "Open"
-                                    onClicked: modelData.invoke()
+                                    onClicked: {
+                                        if (/^(open|show)$/i.test(text.trim()) && card.notice)
+                                            root.focusNotificationApp(card.notice);
+                                        modelData.invoke();
+                                    }
                                 }
-                            }
-
-                            DialogueAction {
-                                width: actionGrid.choiceWidth
-                                enabled: !card.closing
-                                text: "Dismiss"
-                                onClicked: card.notice?.dismiss()
                             }
                         }
                     }

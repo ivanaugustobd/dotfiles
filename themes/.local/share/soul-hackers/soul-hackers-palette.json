@@ -13,9 +13,11 @@
   },
   "accents": {
     "menuSelection": "#007ac5",
-    "onMenuSelection": "#e4fbff",
-    "toolkitSelection": "#006baa",
+    "onMenuSelection": "#ffffff",
+    "toolkitSelection": "#007ac5",
     "onToolkitSelection": "#ffffff",
+    "inactiveSelection": "#080d2c",
+    "onInactiveSelection": "#a8bde0",
     "linkAndFocusRing": "#a6c6ff",
     "urgent": "#ffcf7a",
     "onUrgent": "#000000",

@@ -9,9 +9,9 @@ Scope {
     id: root
 
     // Shared state / IPC for all bars
-    property bool pinned: false
-    property bool forceShow: false
-    property bool doNotDisturb: false
+    property bool pinned
+    property bool forceShow
+    property bool doNotDisturb
 
     IpcHandler {
         target: "bar"
@@ -21,6 +21,11 @@ Scope {
     }
 
     Left {
+        pinned: root.pinned
+        forceShow: root.forceShow
+    }
+
+    Center {
         pinned: root.pinned
         forceShow: root.forceShow
     }

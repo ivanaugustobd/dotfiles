@@ -10,6 +10,10 @@ Slider {
     implicitHeight: Theme.menuRowHeight
     padding: 0
 
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
+
     background: CommandMeter {
         x: root.leftPadding + thumb.width / 2
         y: root.topPadding + (root.availableHeight - height) / 2
