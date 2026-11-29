@@ -3,7 +3,7 @@ return function()
     ---- LOOK AND FEEL ----
     -----------------------
 
-    local theme = require("oled-blue")
+    local theme = require("soul-hackers")
 
     -- Refer to https://wiki.hypr.land/configuring/core/config-options/
     hl.config({
@@ -99,7 +99,7 @@ return function()
         misc = {
             disable_hyprland_logo    = true,
             disable_splash_rendering = true,
-            background_color        = "rgb(020202)",
+            background_color        = "rgb(000000)",
         },
     })
 

@@ -8,6 +8,7 @@ Control {
 
     default property alias entries: body.data
     property string title
+    property int headingSpacing: 0
     implicitHeight: panel.implicitHeight + topPadding + bottomPadding
     padding: 4
 
@@ -33,6 +34,7 @@ Control {
 
     contentItem: Column {
         id: panel
+        spacing: root.headingSpacing
 
         Rectangle {
             width: panel.width

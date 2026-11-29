@@ -1,0 +1,17 @@
+/* Match the blue outline on Quickshell notification cards. */
+QMenu {
+    background-color: palette(window);
+    border: 1px solid #568ab1;
+}
+
+QMenu::item:selected {
+    background-color: #007ac5;
+    color: #e4fbff;
+}
+
+QTabWidget,
+QTabWidget::pane,
+QTabWidget QWidget,
+QTabBar::tab {
+    background-color: #000000;
+}

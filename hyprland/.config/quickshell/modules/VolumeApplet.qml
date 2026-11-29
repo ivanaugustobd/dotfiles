@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Services.Pipewire
-import Quickshell.Widgets
 
 import qs
 import qs.modules.shared
@@ -15,14 +14,12 @@ Rectangle {
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
     readonly property int percent: Math.round((audio?.volume ?? 0) * 100)
-    readonly property string iconName: {
+    readonly property string icon: {
         if (!audio || audio.muted || percent === 0)
-            return "audio-volume-muted"
+            return "\uF026"
         if (percent < 34)
-            return "audio-volume-low"
-        if (percent < 67)
-            return "audio-volume-medium"
-        return "audio-volume-high"
+            return "\uF027"
+        return "\uF028"
     }
     readonly property var outputs: Pipewire.nodes.values.filter(node =>
         node.isSink && !node.isStream && node.audio
@@ -39,10 +36,12 @@ Rectangle {
         objects: root.sink ? [root.sink] : []
     }
 
-    IconImage {
+    Text {
         anchors.centerIn: parent
-        implicitSize: 16 * root.sizeMultiplier
-        source: Quickshell.iconPath(root.iconName)
+        text: root.icon
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.mutedText
+        font.family: "Symbols Nerd Font"
+        font.pixelSize: 16 * root.sizeMultiplier
     }
 
     MouseArea {

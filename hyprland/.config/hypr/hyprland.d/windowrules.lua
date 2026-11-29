@@ -20,7 +20,7 @@ return function()
         { name = "office", workspace = 7, class = [[(?i)^(libreoffice([.-].*)?|soffice(\.bin)?|org\.libreoffice\.libreoffice([.-].*)?)$]] },
         { name = "graphics", workspace = 8, class = [[(?i)^(gimp([.-].*)?|org\.gimp\.gimp([.-].*)?|inkscape|org\.inkscape\.inkscape|krita|org\.kde\.krita)$]] },
         { name = "gaming", workspace = 9, class = [[(?i)^(steam|steam_app_.*|steamwebhelper|gamescope|heroic|com\.heroicgameslauncher\.hgl|dolphin-emu|org\.dolphin_emu\.dolphin-emu|xemu|app\.xemu\.xemu)$]] },
-        { name = "system", workspace = 10, class = [[(?i)^(btop|htop|amdgpu_top|io\.github\.umio[-_]yasuno\.amdgpu_top|pavucontrol|org\.pulseaudio\.pavucontrol|blueman-(manager|adapters)|org\.blueman\.(manager|adapters)|lstopo|nm-connection-editor|org\.gnome\.(diskutility|firmware)|gnome-(disks|firmware)|qt6ct)$]] },
+        { name = "system", workspace = 10, class = [[(?i)^(btop|htop|amdgpu_top|io\.github\.umio[-_]yasuno\.amdgpu_top|blueman-(manager|adapters)|org\.blueman\.(manager|adapters)|lstopo|nm-connection-editor|org\.gnome\.(diskutility|firmware)|gnome-(disks|firmware)|qt6ct)$]] },
     }
 
     for _, destination in ipairs(destinations) do
@@ -102,6 +102,13 @@ return function()
     hl.window_rule({
         name  = "password-manager",
         match = { class = "com.onepassword.OnePassword" },
+        float = true,
+    })
+
+    -- Keep the audio controls floating on the workspace where they are opened.
+    hl.window_rule({
+        name  = "float-pavucontrol",
+        match = { class = [[(?i)^(pavucontrol|org\.pulseaudio\.pavucontrol)$]] },
         float = true,
     })
 end

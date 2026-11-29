@@ -15,11 +15,15 @@ return function()
         no_anim = true,
     })
 
-    -- Capture and annotate a selected area.
-    hl.bind("Print", hl.dsp.exec_cmd(
-      'SLURP_RECTS="" grimblast --freeze --filetype ppm save area - | ' ..
-      'satty --filename - --copy-command wl-copy ' ..
-      '--actions-on-escape="save-to-clipboard,exit" ' ..
-      '--initial-tool=arrow --disable-notifications'
-    ))
+    -- Copy the original capture before opening Satty with the same image.
+    hl.bind("Print", hl.dsp.exec_cmd([[
+        capture=$(mktemp) || exit 1
+        trap 'rm -f -- "$capture"' EXIT
+        SLURP_RECTS="" grimblast --freeze --filetype png save area - > "$capture" &&
+            test -s "$capture" &&
+            wl-copy --type image/png < "$capture" &&
+            satty --filename - --copy-command wl-copy \
+                --actions-on-escape="save-to-clipboard,exit" \
+                --initial-tool=arrow --disable-notifications < "$capture"
+    ]]))
 end

@@ -1,11 +1,11 @@
-/* OLED Blue colors over the stock GTK 3 Adwaita Dark style. */
+/* Soul Hackers colors over the stock GTK 3 Adwaita Dark style. */
 @define-color theme_bg_color #000000;
 @define-color theme_base_color #000000;
 @define-color theme_unfocused_bg_color #000000;
 @define-color theme_unfocused_base_color #000000;
-@define-color theme_selected_bg_color #3566f0;
+@define-color theme_selected_bg_color #006baa;
 @define-color theme_selected_fg_color #ffffff;
-@define-color theme_unfocused_selected_bg_color #3566f0;
+@define-color theme_unfocused_selected_bg_color #006baa;
 @define-color theme_unfocused_selected_fg_color #ffffff;
 
 window.background, window.background:backdrop,

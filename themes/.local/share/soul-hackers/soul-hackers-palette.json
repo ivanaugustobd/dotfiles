@@ -1,0 +1,69 @@
+{
+  "name": "Soul Hackers",
+  "surfaces": {
+    "background": "#000000",
+    "controls": "#172948",
+    "hover": "#18345d",
+    "border": "#506da2"
+  },
+  "text": {
+    "primary": "#f2f5ff",
+    "muted": "#a8bde0",
+    "disabled": "#738fb0"
+  },
+  "accents": {
+    "menuSelection": "#007ac5",
+    "onMenuSelection": "#e4fbff",
+    "toolkitSelection": "#006baa",
+    "onToolkitSelection": "#ffffff",
+    "linkAndFocusRing": "#a6c6ff",
+    "urgent": "#ffcf7a",
+    "onUrgent": "#000000",
+    "error": "#ff8271",
+    "success": "#60d981"
+  },
+  "foot": {
+    "ansi0To7": [
+      "#506080",
+      "#ef6243",
+      "#60d981",
+      "#ffcf60",
+      "#6f92c7",
+      "#b49af2",
+      "#44cdee",
+      "#d6e4ff"
+    ],
+    "ansi8To15": [
+      "#738fb0",
+      "#ff8271",
+      "#91efa9",
+      "#ffe29a",
+      "#a6c6ff",
+      "#d2baff",
+      "#92edff",
+      "#f2f5ff"
+    ],
+    "indices16And17": [
+      "#ffa473",
+      "#e4fbff"
+    ]
+  },
+  "telegram": {
+    "outgoingBubble": "#18345d",
+    "selectedOutgoingBubble": "#214b72"
+  },
+  "slack": {
+    "appearance": "dark",
+    "legacyTheme": "#000000,#000000,#006baa,#ffffff,#18345d,#f2f5ff,#44cdee,#ffcf7a"
+  },
+  "signal": {
+    "appearance": "dark",
+    "sentBubbleTarget": "#007ac5",
+    "solidHueDegrees": 203,
+    "solidSaturationPercent": 100,
+    "mobileWallpaper": "#000000"
+  },
+  "discord": {
+    "appearance": "Midnight"
+  }
+}

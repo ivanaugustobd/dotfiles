@@ -1,11 +1,11 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-import qs
 import qs.modules.shared
 
 Scope {
@@ -16,31 +16,48 @@ Scope {
     readonly property int occupiedHeight: osd.visible ? osd.implicitHeight : 0
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property PwNodeAudio outputAudio: sink?.ready ? sink.audio : null
+    readonly property PwNodeAudio inputAudio: source?.ready ? source.audio : null
+    property bool showingInput: false
+    readonly property PwNodeAudio audio: showingInput ? inputAudio : outputAudio
 
-    function show(): void {
-        if (!audio)
+    function show(input: bool): void {
+        if (!(input ? inputAudio : outputAudio))
             return;
 
+        showingInput = input;
         osd.screen = Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
             ?? Quickshell.screens[0] ?? null;
         hideTimer.restart();
     }
 
     PwObjectTracker {
-        objects: root.sink ? [root.sink] : []
+        objects: [root.sink, root.source].filter(node => node !== null)
     }
 
     Connections {
-        target: root.audio
+        target: root.outputAudio
 
-        function onVolumeChanged(): void { root.show(); }
-        function onMutedChanged(): void { root.show(); }
+        function onVolumeChanged(): void { root.show(false); }
+        function onMutedChanged(): void { root.show(false); }
+    }
+
+    Connections {
+        target: root.inputAudio
+
+        function onVolumeChanged(): void { root.show(true); }
+        function onMutedChanged(): void { root.show(true); }
     }
 
     IpcHandler {
         target: "volume"
-        function reveal(): void { root.show(); }
+        function reveal(): void { root.show(false); }
+    }
+
+    IpcHandler {
+        target: "input-volume"
+        function reveal(): void { root.show(true); }
     }
 
     Timer {
@@ -67,24 +84,25 @@ Scope {
         CommandMenu {
             id: frame
             anchors.fill: parent
-            title: "Output volume"
+            title: root.showingInput ? "Input volume" : "Output volume"
+            padding: 8
+            headingSpacing: padding
 
-            CommandText {
+            RowLayout {
                 width: frame.availableWidth
-                height: Theme.menuRowHeight
-                leftPadding: 8
-                text: root.audio?.muted ? "Muted" : Math.round((root.audio?.volume ?? 0) * 100) + "%"
-            }
+                spacing: frame.padding
 
-            CommandMeter {
-                x: 8
-                width: frame.availableWidth - 16
-                height: 12
-                fraction: root.audio?.volume ?? 0
-                enabled: root.audio !== null && !root.audio.muted
-            }
+                CommandMeter {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 12
+                    fraction: root.audio?.volume ?? 0
+                    enabled: root.audio !== null && !root.audio.muted
+                }
 
-            Item { height: 8 }
+                CommandText {
+                    text: root.audio?.muted ? "Muted" : Math.round((root.audio?.volume ?? 0) * 100) + "%"
+                }
+            }
         }
     }
 }

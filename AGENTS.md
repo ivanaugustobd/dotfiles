@@ -1,7 +1,7 @@
 # Instructions for AI Agents
 
 ## Overview
-This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The main Stow packages are **general** (shared utilities), **hyprland** (Wayland desktop), **themes** (OLED Blue), and **i3** (legacy X11 desktop).
+This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The main Stow packages are **general** (shared utilities), **hyprland** (Wayland desktop), **themes** (Soul Hackers), and **i3** (legacy X11 desktop).
 
 ### Migration to Hyprland
 The desktop environment is currently being migrated from **i3 to Hyprland**. Treat Hyprland as the target for new desktop configuration work. The i3 configuration and X11-specific components documented below remain relevant during the transition; do not assume the migration is complete.
@@ -19,15 +19,16 @@ The desktop environment is currently being migrated from **i3 to Hyprland**. Tre
 ### Hyprland Notifications
 
 - Quickshell serves desktop notifications through `modules/Notifications.qml`. Run one notification server per session so Quickshell can own `org.freedesktop.Notifications`.
-- `modules/VolumeOsd.qml` shows output volume and mute changes from PipeWire. The output volume keys also call its IPC target so the gauge appears at volume limits. The gauge and volume slider share `modules/shared/CommandMeter.qml`.
+- `modules/VolumeOsd.qml` shows output and input volume or mute changes from PipeWire. The audio output and microphone mute keys also call its IPC targets so the gauge appears after each key press. The gauge and volume slider share `modules/shared/CommandMeter.qml`.
 
-### OLED Blue
+### Desktop Themes
 
-- The top-level `themes/` Stow package owns the OLED Blue configs, palette, wallpaper, and Telegram theme. Stow it alongside `general` and `hyprland`.
-- Hyprland loads `hyprland.d/oled-blue.lua` from the merged Stow target. Quickshell loads the shared OLED Blue palette from `Theme.qml` alongside `shell.qml`. The launcher, power menu, and volume applet use the command-menu frame, heading, typography, and selection rows in `modules/shared/`, imported as `qs.modules.shared`. Keep menu colors, font, and row height in `Theme.qml`.
+- Stow the top-level `themes/` package alongside `general` and `hyprland`.
+- Hyprland loads `hyprland.d/soul-hackers.lua` from the merged Stow target for window borders and group tabs. Quickshell loads `Theme.qml` alongside `shell.qml` for Soul Hackers colors. The launcher, power menu, and volume applet use the command-menu frame, heading, typography, and selection rows in `modules/shared/`, imported as `qs.modules.shared`. Keep menu colors, font, and row height in `Theme.qml`.
+- Hyprlock, Foot, GTK, Qt, and the chat presets use Soul Hackers colors over black backgrounds where the application supports them. See the inventory and palette links in `README.md`.
 
 ### Hyprland Screenshots
-- `Print` pipes `SLURP_RECTS="" grimblast --freeze --filetype ppm save area -` into Satty. Grimblast handles freezing, area selection and overlay cleanup; Satty opens with the arrow tool, and Escape copies and exits.
+- `Print` captures a frozen rectangular area with Grimblast, copies the PNG to the clipboard, then feeds the same image into Satty. Satty opens with the arrow tool. Escape copies the annotated image and exits.
 - Requires upstream grimblast (Arch AUR: grimblast-git), hyprpicker, slurp, grim, jq, satty, and wl-clipboard. Empty `SLURP_RECTS` forces rectangular selection instead of live window capture. Screenshot overlay layers have animations disabled.
 
 ## Key Components

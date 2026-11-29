@@ -1,10 +1,10 @@
-/* OLED Blue colors over stock GTK 4 and libadwaita. */
+/* Soul Hackers colors over stock GTK 4 and libadwaita. */
 :root {
   --window-bg-color: #000000;
   --view-bg-color: #000000;
-  --accent-bg-color: #3566f0;
+  --accent-bg-color: #006baa;
   --accent-fg-color: #ffffff;
-  --accent-color: #89b4fa;
+  --accent-color: #a6c6ff;
 }
 
 /* Stock GTK 4 also uses literal colors for these surfaces. */
@@ -13,6 +13,6 @@ window.background, .view, iconview, textview > text, entry {
 }
 
 .view:selected, iconview:selected, selection, selection:focus-within {
-  background-color: #3566f0;
+  background-color: #006baa;
   color: #ffffff;
 }
