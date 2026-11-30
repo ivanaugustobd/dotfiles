@@ -14,7 +14,7 @@ Singleton {
     readonly property string readoutFont: "Terminus (TTF)"
     readonly property int menuRowHeight: 24
     readonly property color surface: "#080d2c"
-    readonly property color menuSurface: "#d9030d60"
+    readonly property color menuSurface: "#80030d60"
     readonly property int borderWidth: 3
     readonly property int screenEdgeGap: 13
     readonly property int standardTimeoutMs: 15000
@@ -36,16 +36,16 @@ Singleton {
     readonly property color barActiveFrame: "#07847d"
     readonly property color barIcon: "#73c3ff"
     readonly property color barInactiveText: mutedText
-    readonly property color barGradientTop: "#ef17244a"
-    readonly property color barGradientBottom: "#ef293f73"
-    readonly property color confirmationSurface: "#d91e5a4a"
+    readonly property color barGradientTop: "#8017244a"
+    readonly property color barGradientBottom: "#80293f73"
+    readonly property color confirmationSurface: "#801e5a4a"
     readonly property color confirmationRim: "#9e3883"
     readonly property color confirmationInset: "#227790"
     readonly property color confirmationSelectionEdge: "#c69d50"
     readonly property color confirmationSelectionText: "#ffef28"
 
     // Battle dialogue colors from the shared palette.
-    readonly property color notificationSurface: "#d4000000"
+    readonly property color notificationSurface: "#80000000"
     readonly property color notificationBorder: menuFrameInset
     readonly property color notificationUrgentBorder: "#c24447"
     readonly property color notificationText: "#fdfdfd"

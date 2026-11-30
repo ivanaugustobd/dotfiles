@@ -30,7 +30,7 @@ Item {
         border.width: 2
         border.color: Theme.barFrameInset
         gradient: Gradient {
-            GradientStop { position: 0; color: Theme.barFrameShadow }
+            GradientStop { position: 0; color: Theme.barGradientTop }
             GradientStop { position: 1; color: Theme.barGradientBottom }
         }
     }

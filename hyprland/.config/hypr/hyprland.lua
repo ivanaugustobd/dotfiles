@@ -16,3 +16,4 @@ require("windowrules")()
 require("features.smart-gaps")()
 
 require("features.screenshot")()
+require("features.quickshell")()

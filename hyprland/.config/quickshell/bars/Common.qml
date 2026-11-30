@@ -150,7 +150,7 @@ Item {
 
                 Rectangle {
                     anchors.fill: parent
-                    color: Theme.barFrameShadow
+                    color: "transparent"
                     border.width: 2
                     border.color: frame.highlighted ? Theme.barActiveFrame : Theme.barFrame
                 }
