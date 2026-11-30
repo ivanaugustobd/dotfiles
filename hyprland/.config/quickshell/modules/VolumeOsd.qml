@@ -12,7 +12,6 @@ Scope {
 
     required property int bottomMargin
     readonly property ShellScreen screen: osd.screen
-    readonly property int occupiedHeight: osd.visible ? osd.implicitHeight : 0
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource

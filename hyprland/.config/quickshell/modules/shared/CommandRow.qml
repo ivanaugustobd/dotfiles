@@ -14,6 +14,9 @@ Button {
     hoverEnabled: true
     implicitHeight: Theme.menuRowHeight
     padding: 0
+    font.family: Theme.menuFont
+    font.pixelSize: 16
+    font.weight: Font.Bold
 
     HoverHandler {
         cursorShape: Qt.PointingHandCursor
@@ -40,8 +43,9 @@ Button {
             anchors.leftMargin: root.iconSource ? 31 : 8
             anchors.rightMargin: status.visible ? status.implicitWidth + 16 : 8
             text: root.text
-            font.pixelSize: 17
-            font.weight: Font.DemiBold
+            font.family: root.font.family
+            font.pixelSize: root.font.pixelSize
+            font.weight: root.font.weight
             color: !root.enabled ? Theme.menuDisabledText :
                 root.highlightedRow ? Theme.menuSelectionText : Theme.menuText
         }

@@ -19,10 +19,6 @@ Scope {
         return panels.instances.find(panel => panel.screen === screen)?.bottomClearance ?? 0;
     }
 
-    function maximumBottomClearance(screen: ShellScreen): int {
-        return panels.instances.find(panel => panel.screen === screen)?.maximumBottomClearance ?? 0;
-    }
-
     Variants {
         id: panels
         model: Quickshell.screens
@@ -34,9 +30,31 @@ Scope {
             screenEdge: Edges.Bottom
             alignment: Common.End
             layerNamespace: "qs-right"
+            title: "System"
+            emblem: "󰒓"
             pinned: root.pinned
             forceShow: root.forceShow
+            statusLevel: sampler.level
+
+            StatusSampler {
+                id: sampler
+                battery: true
+                sampling: panel.shouldShow
+            }
             keepOpen: power.menuOpen || outputVolume.menuOpen || inputVolume.menuOpen
+
+            function switchPopup(target: Item): void {
+                if (power.confirmationVisible)
+                    return
+
+                const current = [inputVolume, outputVolume, power].find(applet => applet.popupRequested)
+                if (!current || current === target)
+                    return
+
+                // Release the current focus grab before opening the next one.
+                current.hidePopup()
+                target.openPopup()
+            }
 
             content: [
                 TrayIcons {
@@ -65,13 +83,13 @@ Scope {
 
                     background: Rectangle {
                         color: dnd.hovered || dnd.visualFocus || dnd.down
-                            ? Theme.menuSelection : "transparent"
+                            ? Theme.hudSurface : "transparent"
                     }
 
                     contentItem: Text {
                         text: root.doNotDisturb ? "\uF1F6" : "\uF0F3"
                         color: dnd.hovered || dnd.visualFocus || dnd.down
-                            ? Theme.menuSelectionText : Theme.menuText
+                            ? Theme.menuSelectionText : Theme.barIcon
                         font.family: "Symbols Nerd Font"
                         font.pixelSize: 16 * panel.sizeMultiplier
                         horizontalAlignment: Text.AlignHCenter
@@ -80,16 +98,19 @@ Scope {
                 },
                 VolumeApplet {
                     id: inputVolume
+                    onPointerEntered: panel.switchPopup(inputVolume)
                     input: true
                     sizeMultiplier: panel.sizeMultiplier
                 },
                 VolumeApplet {
                     id: outputVolume
+                    onPointerEntered: panel.switchPopup(outputVolume)
                     input: false
                     sizeMultiplier: panel.sizeMultiplier
                 },
                 PowerMenu {
                     id: power
+                    onPointerEntered: panel.switchPopup(power)
                     sizeMultiplier: panel.sizeMultiplier
                 }
             ]

@@ -11,10 +11,7 @@ import qs
 Scope {
     id: root
 
-    required property int bottomMargin
-    required property int maximumBottomMargin
     required property bool doNotDisturb
-    readonly property ShellScreen screen: popup.screen
     property var cards: []
 
     onDoNotDisturbChanged: {
@@ -101,11 +98,10 @@ Scope {
         id: popup
 
         visible: !root.doNotDisturb && root.cards.length > 0
-        anchors { bottom: true; right: true }
-        margins.right: 5
+        anchors { top: true; right: true }
+        margins { top: Theme.screenEdgeGap; right: Theme.screenEdgeGap }
         implicitWidth: 360
-        // Reserve room for the fully revealed tray so its animation only moves the cards.
-        implicitHeight: stack.implicitHeight + root.maximumBottomMargin
+        implicitHeight: stack.implicitHeight
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         mask: Region { item: stack }
@@ -114,9 +110,8 @@ Scope {
 
         Column {
             id: stack
-            y: root.maximumBottomMargin - root.bottomMargin
             width: parent.width
-            spacing: 10
+            spacing: Theme.screenEdgeGap
 
             Component {
                 id: notificationCard
@@ -137,7 +132,7 @@ Scope {
                             return 0;
                         if (critical)
                             return 60000;
-                        return lowPriority ? 5000 : 15000;
+                        return lowPriority ? 5000 : Theme.standardTimeoutMs;
                     }
                     property bool closing
                     readonly property int stackIndex: root.cards.indexOf(card)

@@ -10,6 +10,12 @@ Rectangle {
 
     required property real sizeMultiplier
     required property bool input
+    signal pointerEntered()
+    readonly property bool popupRequested: menu.requestedOpen
+
+    function openPopup(): void { menu.openMenu() }
+    function hidePopup(): void { menu.visible = false }
+
     readonly property bool menuOpen: menu.visible
     readonly property string direction: input ? "Input" : "Output"
     readonly property PwNode node: input ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink
@@ -35,35 +41,55 @@ Rectangle {
         return "\uF028"
     }
 
-    implicitWidth: implicitHeight
+    implicitWidth: Math.max(value.implicitWidth, valueMetrics.advanceWidth)
+        + implicitHeight + Math.round(4 * sizeMultiplier)
     implicitHeight: 22 * sizeMultiplier
-    color: pointer.containsMouse || menuOpen ? Theme.menuSelection : "transparent"
+    color: pointer.containsMouse || menuOpen ? Theme.hudSurface : "transparent"
 
     PwObjectTracker {
         objects: root.node ? [root.node] : []
     }
 
     Text {
-        anchors.centerIn: parent
+        id: icon
+        x: (root.height - width) / 2
+        anchors.verticalCenter: parent.verticalCenter
         text: root.icon
-        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.menuText
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.barIcon
         font.family: "Symbols Nerd Font"
         font.pixelSize: 16 * root.sizeMultiplier
     }
 
     Text {
-        anchors { right: parent.right; bottom: parent.bottom }
+        anchors { left: icon.horizontalCenter; bottom: icon.bottom }
         visible: root.audio?.muted ?? false
         text: "\uF00D"
-        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.menuText
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.urgent
         font.family: "Symbols Nerd Font"
         font.pixelSize: 8 * root.sizeMultiplier
+    }
+
+    CommandText {
+        id: value
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        anchors.rightMargin: Math.round(4 * root.sizeMultiplier)
+        text: root.audio ? root.percent + "%" : "—"
+        color: root.audio?.muted ? Theme.barInactiveText : Theme.menuText
+        font.family: Theme.readoutFont
+        font.pixelSize: 16
+    }
+
+    TextMetrics {
+        id: valueMetrics
+        font: value.font
+        text: "000%"
     }
 
     MouseArea {
         id: pointer
         anchors.fill: parent
         hoverEnabled: true
+        onEntered: root.pointerEntered()
         cursorShape: Qt.PointingHandCursor
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
         onClicked: mouse => {
@@ -97,9 +123,7 @@ Rectangle {
 
     SlidingPopup {
         id: menu
-        anchor.item: root
-        anchor.edges: Edges.Top | Edges.Right
-        anchor.gravity: Edges.Top | Edges.Left
+        anchorItem: root
         implicitWidth: 240 * root.sizeMultiplier
         implicitHeight: commands.implicitHeight
 

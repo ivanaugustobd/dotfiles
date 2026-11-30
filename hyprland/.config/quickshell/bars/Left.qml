@@ -18,9 +18,17 @@ Scope {
             screenEdge: Edges.Bottom
             alignment: Common.Start
             layerNamespace: "qs-left"
+            title: "Workspaces"
+            emblem: "󰕰"
             pinned: root.pinned
             forceShow: root.forceShow
-            peekOnWorkspaceSwitch: true
+            statusLevel: sampler.level
+
+            StatusSampler {
+                id: sampler
+                battery: false
+                sampling: panel.shouldShow
+            }
 
             content: WorkspaceSwitcher { sizeMultiplier: panel.sizeMultiplier }
         }

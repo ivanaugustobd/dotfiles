@@ -25,16 +25,23 @@ QMenu::separator {
 
 QTabWidget,
 QTabWidget::pane,
-QTabWidget QWidget,
-QTabBar::tab {
+QTabWidget QWidget {
     background-color: #000000;
 }
 
 QTabBar::tab {
     padding: 4px 10px;
-    border-bottom: 2px solid #080d2c;
+    background-color: #080d2c;
+    color: #a8bde0;
+    border: 1px solid #172948;
+    border-radius: 0;
 }
 
 QTabBar::tab:selected {
-    border-bottom-color: #007ac5;
+    background-color: #0154c4;
+    color: #50fdfb;
+}
+
+QTabBar::tab:disabled {
+    color: #818195;
 }

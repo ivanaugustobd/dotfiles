@@ -9,7 +9,7 @@ return function()
     hl.config({
         general = {
             gaps_in  = 5,
-            gaps_out = 20,
+            gaps_out = 13,
 
             border_size = 2,
             col = {
@@ -30,7 +30,7 @@ return function()
 
         group = {
             col = {
-                border_active = theme.menu_selection,
+                border_active = theme.tab_active_background,
                 border_inactive = theme.inactive_background,
                 border_locked_active = theme.menu_frame_highlight,
                 border_locked_inactive = theme.menu_frame_shadow,
@@ -40,21 +40,22 @@ return function()
                 font_size = 12,
                 height = 24,
                 indicator_height = 0,
+                -- Hyprland uses this switch for title fills. One color per state stays solid.
                 gradients = true,
                 gradient_rounding = 0,
                 gaps_in = 0,
                 gaps_out = 0,
                 text_padding = 8,
                 col = {
-                    active = theme.inactive_background,
-                    inactive = theme.unfocused_tab_background,
-                    locked_active = theme.inactive_background,
-                    locked_inactive = theme.unfocused_tab_background,
+                    active = theme.groupbar_fill(theme.tab_active_background),
+                    inactive = theme.groupbar_fill(theme.inactive_background),
+                    locked_active = theme.groupbar_fill(theme.menu_frame_highlight),
+                    locked_inactive = theme.groupbar_fill(theme.menu_frame_shadow),
                 },
-                text_color = theme.menu_selection_text,
-                text_color_inactive = theme.inactive_background,
-                text_color_locked_active = theme.menu_selection_text,
-                text_color_locked_inactive = theme.inactive_background,
+                text_color = theme.tab_active_text,
+                text_color_inactive = theme.tab_inactive_text,
+                text_color_locked_active = theme.tab_active_text,
+                text_color_locked_inactive = theme.tab_inactive_text,
             },
         },
 
@@ -63,7 +64,7 @@ return function()
             inactive_opacity = 1.0,
             dim_inactive     = false,
             shadow           = { enabled = false },
-            blur             = { enabled = false },
+            blur             = { enabled = true, size = 8, passes = 3 },
         },
 
         xwayland = {

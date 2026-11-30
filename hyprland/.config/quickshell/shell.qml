@@ -2,6 +2,7 @@
 import Quickshell
 import Quickshell.Io
 
+import qs
 import qs.bars
 import qs.modules
 
@@ -25,11 +26,6 @@ Scope {
         forceShow: root.forceShow
     }
 
-    Center {
-        pinned: root.pinned
-        forceShow: root.forceShow
-    }
-
     Right {
         id: rightBar
         pinned: root.pinned
@@ -39,17 +35,11 @@ Scope {
     }
 
     VolumeOsd {
-        id: volumeOsd
         bottomMargin: rightBar.bottomClearance(screen) + 6
     }
 
     Notifications {
-        readonly property int osdClearance: screen === volumeOsd.screen && volumeOsd.occupiedHeight > 0
-            ? volumeOsd.occupiedHeight + 6 : 0
-
         doNotDisturb: root.doNotDisturb
-        bottomMargin: rightBar.bottomClearance(screen) + 6 + osdClearance
-        maximumBottomMargin: rightBar.maximumBottomClearance(screen) + 6 + osdClearance
     }
 
     AppLauncher {

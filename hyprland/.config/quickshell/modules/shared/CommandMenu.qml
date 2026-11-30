@@ -14,6 +14,7 @@ Control {
     readonly property real bottomFrameGap: Math.max(0, bottomPadding - frame.frameWidth)
     implicitHeight: panel.implicitHeight + topPadding + bottomPadding
     padding: 6
+    font.family: Theme.menuFont
 
     palette.window: Theme.menuSurface
     palette.windowText: Theme.menuText
@@ -63,6 +64,7 @@ Control {
                 leftPadding: 8
                 rightPadding: 8
                 text: root.title
+                font.family: root.font.family
                 color: Theme.menuHeadingText
                 font.weight: Font.DemiBold
                 font.capitalization: Font.AllUppercase

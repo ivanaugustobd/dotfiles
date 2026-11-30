@@ -1,7 +1,9 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
 
-PopupWindow {
+PanelWindow {
     id: root
 
     default property alias contents: slideContent.data
@@ -9,7 +11,30 @@ PopupWindow {
     property bool waitingForFrame
     property real reveal
 
-    grabFocus: true
+    required property Item anchorItem
+    readonly property var barWindow: anchorItem.QsWindow.window
+    // Track the grid and frame positions as the bar gets its Wayland geometry.
+    readonly property point anchorCorner: {
+        let x = anchorItem.width
+        let y = 0
+        for (let item = anchorItem; item && item !== barWindow?.contentItem; item = item.parent) {
+            x += item.x
+            y += item.y
+        }
+        return Qt.point(x, y)
+    }
+
+    visible: false
+    screen: barWindow?.screen ?? null
+    anchors { bottom: true; right: true }
+    margins.bottom: barWindow
+        ? Math.max(0, barWindow.margins.bottom + barWindow.height - anchorCorner.y) : 0
+    margins.right: barWindow
+        ? Math.max(0, barWindow.margins.right + barWindow.width - anchorCorner.x) : 0
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "quickshell-bar-popup"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     color: "transparent"
 
     function toggleMenu(): void {
@@ -17,6 +42,13 @@ PopupWindow {
             closeMenu()
             return
         }
+
+        openMenu()
+    }
+
+    function openMenu(): void {
+        if (requestedOpen)
+            return
 
         requestedOpen = true
         if (visible) {
@@ -55,6 +87,12 @@ PopupWindow {
     }
 
     data: [
+        HyprlandFocusGrab {
+            // Keep the bar interactive while the popup owns keyboard focus.
+            windows: [root, root.barWindow]
+            active: root.visible && root.requestedOpen && !root.waitingForFrame
+            onCleared: root.closeMenu()
+        },
         VerticalSlide {
             id: slide
             target: root

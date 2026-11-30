@@ -9,7 +9,14 @@ import qs.modules.shared
 Rectangle {
     id: root
     required property real sizeMultiplier
-    readonly property bool menuOpen: menu.visible || confirmationWindow.visible
+    signal pointerEntered()
+    readonly property bool popupRequested: menu.requestedOpen
+
+    function openPopup(): void { menu.openMenu() }
+    function hidePopup(): void { menu.visible = false }
+
+    readonly property bool menuOpen: menu.visible || confirmationVisible
+    readonly property bool confirmationVisible: confirmationWindow.visible
     readonly property bool highlighted: pointer.containsMouse || menuOpen
     property var pendingAction: null
 
@@ -22,12 +29,12 @@ Rectangle {
 
     implicitWidth: implicitHeight
     implicitHeight: 22 * sizeMultiplier
-    color: highlighted ? Theme.menuSelection : "transparent"
+    color: highlighted ? Theme.hudSurface : "transparent"
 
     Text {
         anchors.centerIn: parent
         text: "\uF011"
-        color: root.highlighted ? Theme.menuSelectionText : Theme.menuText
+        color: root.highlighted ? Theme.menuSelectionText : Theme.barIcon
         font.family: "Symbols Nerd Font"
         font.pixelSize: 14 * root.sizeMultiplier
     }
@@ -36,6 +43,7 @@ Rectangle {
         id: pointer
         anchors.fill: parent
         hoverEnabled: true
+        onEntered: root.pointerEntered()
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggleMenu()
     }
@@ -46,9 +54,7 @@ Rectangle {
 
     SlidingPopup {
         id: menu
-        anchor.item: root
-        anchor.edges: Edges.Top | Edges.Right
-        anchor.gravity: Edges.Top | Edges.Left
+        anchorItem: root
         implicitWidth: 140 * root.sizeMultiplier
         implicitHeight: commands.implicitHeight
 

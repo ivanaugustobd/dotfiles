@@ -12,6 +12,8 @@ local function route(name, workspace, match, effects)
 end
 
 return function()
+    local editorClass = [[(?i)^(code(-oss|-insiders)?|com\.microsoft\.vscode(-insiders)?|codex)$]]
+
     local destinations = {
         { name = "dev", workspace = 3, class = [[(?i)^(code(-oss|-insiders)?|com\.microsoft\.vscode(-insiders)?|dbeaver|io\.dbeaver\.dbeaver|meld|org\.gnome\.meld)$]] },
         { name = "tools", workspace = 4, class = [[(?i)^(chatgpt|com\.openai\.chatgpt)$]] },
@@ -38,6 +40,12 @@ return function()
     end
 
     local footClass = "^(foot|footclient)$"
+
+    hl.window_rule({
+        name = "editor-opacity",
+        match = { class = editorClass },
+        opacity = "0.90 0.90 1.0",
+    })
 
     hl.window_rule({
         name = "float-foot",

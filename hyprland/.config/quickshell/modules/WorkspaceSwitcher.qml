@@ -3,7 +3,7 @@ import Quickshell.Hyprland
 
 import qs
 
-// Workspace pills show the name beside the focused workspace's icon.
+// Show the name beside the focused workspace’s icon.
 Row {
     id: root
     required property real sizeMultiplier
@@ -53,7 +53,7 @@ Row {
 
             implicitWidth: implicitHeight + (focused ? nameText.implicitWidth + 6 * root.sizeMultiplier : 0)
             implicitHeight: 22 * root.sizeMultiplier
-            color: highlighted ? Theme.menuSelection : "transparent"
+            color: highlighted ? Theme.hudSurface : "transparent"
 
             Text {
                 id: iconText
@@ -61,7 +61,7 @@ Row {
                 anchors.leftMargin: (parent.height - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 text: meta.icon
-                color: highlighted ? Theme.menuSelectionText : Theme.menuText
+                color: highlighted ? Theme.menuSelectionText : Theme.barInactiveText
                 // Nerd Font — change if you use a different one
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14 * root.sizeMultiplier
@@ -77,6 +77,7 @@ Row {
                     ? modelData.name
                     : (meta.name || String(modelData.id))
                 color: Theme.menuSelectionText
+                font.family: Theme.menuFont
                 font.pixelSize: 12 * root.sizeMultiplier
             }
 
