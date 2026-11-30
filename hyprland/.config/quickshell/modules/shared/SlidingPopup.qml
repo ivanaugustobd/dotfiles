@@ -55,10 +55,6 @@ PopupWindow {
     }
 
     data: [
-        Shortcut {
-            sequence: "Escape"
-            onActivated: root.closeMenu()
-        },
         VerticalSlide {
             id: slide
             target: root
@@ -72,6 +68,14 @@ PopupWindow {
             id: viewport
             anchors.fill: parent
             clip: true
+            focus: true
+
+            Shortcut {
+                sequence: "Escape"
+                enabled: root.visible && root.requestedOpen
+                autoRepeat: false
+                onActivated: root.closeMenu()
+            }
 
             Connections {
                 target: viewport.Window.window

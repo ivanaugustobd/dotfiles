@@ -1,0 +1,11 @@
+#!/bin/sh
+
+destination=$1
+shift
+
+for archive do
+	(
+		cd -- "$destination" || exit
+		exec xarchiver --ensure-directory "$archive"
+	) || exit
+done

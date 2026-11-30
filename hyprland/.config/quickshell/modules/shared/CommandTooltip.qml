@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 
+import qs
+
 Scope {
     id: root
 
@@ -31,13 +33,15 @@ Scope {
         implicitHeight: tooltipLabel.implicitHeight + 16
         color: "transparent"
 
-        CommandMenu {
+        CommandFrame {
             anchors { fill: parent; bottomMargin: 6 }
+            color: Theme.hudSurface
+            border.color: Theme.hudHighlight
+            border.width: 1
 
             CommandText {
                 id: tooltipLabel
-                width: parent.width
-                height: implicitHeight + 2
+                anchors.fill: parent
                 horizontalAlignment: Text.AlignHCenter
                 text: root.text
             }

@@ -1,0 +1,1 @@
+../../../../themes/soul-hackers/apps/hyprland/soul-hackers.lua

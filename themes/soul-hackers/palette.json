@@ -1,0 +1,29 @@
+{
+  "id": "soul-hackers",
+  "name": "Soul Hackers",
+  "colorCount": 16,
+  "surfaces": {
+    "background": "#000000",
+    "header": "#124092",
+    "commandMenu": "#030d60",
+    "commandHeading": "#afc0ff",
+    "confirmation": "#1e5a4a",
+    "error": "#66160d"
+  },
+  "borders": {
+    "panel": "#28477d",
+    "dialogue": "#4471c2",
+    "error": "#c24447",
+    "confirmationRim": "#9e3883",
+    "confirmationInset": "#227790",
+    "confirmationSelection": "#c69d50"
+  },
+  "text": {
+    "primary": "#fdfdfd",
+    "confirmationSelection": "#ffef28"
+  },
+  "accents": {
+    "selection": "#0154c4",
+    "selectionText": "#50fdfb"
+  }
+}

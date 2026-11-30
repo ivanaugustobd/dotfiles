@@ -1,0 +1,1 @@
+../../../themes/soul-hackers/apps/quickshell/Theme.qml

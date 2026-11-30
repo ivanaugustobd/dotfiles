@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
@@ -20,6 +19,7 @@ Scope {
     readonly property PwNodeAudio outputAudio: sink?.ready ? sink.audio : null
     readonly property PwNodeAudio inputAudio: source?.ready ? source.audio : null
     property bool showingInput
+    property bool osdVisible
     readonly property PwNodeAudio audio: showingInput ? inputAudio : outputAudio
 
     function show(input: bool): void {
@@ -27,6 +27,7 @@ Scope {
             return;
 
         showingInput = input;
+        osdVisible = true;
         osd.screen = Quickshell.screens.find(screen => screen.name === Hyprland.focusedMonitor?.name)
             ?? Quickshell.screens[0] ?? null;
         hideTimer.restart();
@@ -63,12 +64,13 @@ Scope {
     Timer {
         id: hideTimer
         interval: 5000
+        onTriggered: root.osdVisible = false
     }
 
     PanelWindow {
         id: osd
 
-        visible: hideTimer.running && root.audio !== null
+        visible: root.osdVisible && root.audio !== null
         anchors { bottom: true; right: true }
         margins { bottom: root.bottomMargin; right: 5 }
         implicitWidth: 260
@@ -84,23 +86,14 @@ Scope {
             id: frame
             anchors.fill: parent
             title: root.showingInput ? "Input volume" : "Output volume"
+            headingStatus: Math.round((root.audio?.volume ?? 0) * 100) + "%"
+                + (root.audio?.muted ? " · Muted" : "")
             padding: 8
             headingSpacing: padding
 
-            RowLayout {
+            CommandMeter {
                 width: frame.availableWidth
-                spacing: frame.padding
-
-                CommandMeter {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 12
-                    fraction: root.audio?.volume ?? 0
-                    enabled: root.audio !== null && !root.audio.muted
-                }
-
-                CommandText {
-                    text: root.audio?.muted ? "Muted" : Math.round((root.audio?.volume ?? 0) * 100) + "%"
-                }
+                fraction: root.audio?.volume ?? 0
             }
         }
     }

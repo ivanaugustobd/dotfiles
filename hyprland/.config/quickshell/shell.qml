@@ -44,10 +44,12 @@ Scope {
     }
 
     Notifications {
+        readonly property int osdClearance: screen === volumeOsd.screen && volumeOsd.occupiedHeight > 0
+            ? volumeOsd.occupiedHeight + 6 : 0
+
         doNotDisturb: root.doNotDisturb
-        bottomMargin: rightBar.bottomClearance(screen) + 6
-            + (screen === volumeOsd.screen && volumeOsd.occupiedHeight > 0
-                ? volumeOsd.occupiedHeight + 6 : 0)
+        bottomMargin: rightBar.bottomClearance(screen) + 6 + osdClearance
+        maximumBottomMargin: rightBar.maximumBottomClearance(screen) + 6 + osdClearance
     }
 
     AppLauncher {

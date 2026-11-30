@@ -1,0 +1,59 @@
+/* Soul Hackers colors over stock GTK 4 and libadwaita. */
+:root {
+  --window-bg-color: #000000;
+  --view-bg-color: #000000;
+  --accent-bg-color: #007ac5;
+  --accent-fg-color: #ffffff;
+  --accent-color: #a6c6ff;
+}
+
+/* Stock GTK 4 also uses literal colors for these surfaces. */
+window.background, .view, iconview, textview > text, entry {
+  background-color: #000000;
+}
+
+.view:selected, iconview:selected, selection, selection:focus-within {
+  background-color: #007ac5;
+  color: #ffffff;
+}
+
+.view:selected:backdrop, iconview:selected:backdrop, selection:backdrop {
+  background-color: #080d2c;
+  color: #a8bde0;
+}
+
+/* GTK 4 renders its popup menus as popovers. */
+popover.menu > contents,
+popover.menu > arrow {
+  background-color: rgba(3, 13, 96, 0.85);
+  background-image: none;
+  color: #fdfdfd;
+  border: 2px solid #28477d;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #4471c2;
+}
+
+popover.menu > contents {
+  padding: 4px;
+}
+
+popover.menu modelbutton {
+  color: #fdfdfd;
+  border-radius: 0;
+}
+
+popover.menu modelbutton:hover:not(:disabled),
+popover.menu modelbutton:selected:not(:disabled),
+popover.menu modelbutton:focus-visible:not(:disabled) {
+  background-color: #0154c4;
+  background-image: none;
+  color: #50fdfb;
+}
+
+popover.menu modelbutton:disabled {
+  color: #818195;
+}
+
+popover.menu separator {
+  background-color: #4471c2;
+}

@@ -8,29 +8,32 @@ Control {
 
     default property alias entries: body.data
     property string title
-    property color surfaceColor: Theme.menuSurface
+    property string headingStatus
+    property string headingIcon
     property int headingSpacing
+    readonly property real bottomFrameGap: Math.max(0, bottomPadding - frame.frameWidth)
     implicitHeight: panel.implicitHeight + topPadding + bottomPadding
-    padding: 4
+    padding: 6
 
-    palette.window: Qt.rgba(Theme.menuSurface.r, Theme.menuSurface.g, Theme.menuSurface.b, 1)
+    palette.window: Theme.menuSurface
     palette.windowText: Theme.menuText
     palette.base: Theme.menuSurface
     palette.button: Theme.menuBorder
     palette.buttonText: Theme.menuText
     palette.text: Theme.menuText
-    palette.highlight: Theme.focusRing
+    palette.highlight: Theme.menuSelection
     palette.highlightedText: Theme.menuSelectionText
     palette.light: Theme.menuSelection
     palette.midlight: Theme.menuBorder
     palette.mid: Theme.menuSelection
     palette.dark: Theme.menuSelection
-    palette.disabled.buttonText: Theme.mutedText
+    palette.disabled.buttonText: Theme.menuDisabledText
 
-    background: Rectangle {
-        color: root.surfaceColor
+    background: CommandFrame {
+        id: frame
+        inset: true
+        color: Theme.menuSurface
         border.color: Theme.menuBorder
-        border.width: 3
     }
 
     contentItem: Column {
@@ -40,16 +43,55 @@ Control {
         Rectangle {
             width: panel.width
             height: 20
-            visible: root.title !== ""
-            color: Theme.menuHeading
+            visible: root.title !== "" || root.headingStatus !== "" || root.headingIcon !== ""
+            color: Theme.menuHeadingSurface
+
+            Rectangle {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: Theme.menuHeadingText
+            }
 
             CommandText {
-                anchors.fill: parent
+                anchors {
+                    left: parent.left
+                    right: status.visible ? status.left : icon.visible ? icon.left : parent.right
+                    top: parent.top
+                    bottom: parent.bottom
+                }
                 leftPadding: 8
+                rightPadding: 8
                 text: root.title
                 color: Theme.menuHeadingText
                 font.weight: Font.DemiBold
-                font.letterSpacing: 2
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 1
+            }
+
+            CommandText {
+                id: status
+                anchors {
+                    right: icon.visible ? icon.left : parent.right
+                    rightMargin: 8
+                    verticalCenter: parent.verticalCenter
+                }
+                visible: text !== ""
+                text: root.headingStatus
+                color: Theme.menuHeadingText
+            }
+
+            CommandText {
+                id: icon
+                anchors {
+                    right: parent.right
+                    rightMargin: 8
+                    verticalCenter: parent.verticalCenter
+                }
+                visible: text !== ""
+                text: root.headingIcon
+                font.family: "Symbols Nerd Font"
+                color: Theme.menuHeadingText
             }
         }
 

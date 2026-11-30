@@ -5,30 +5,20 @@ import qs
 Rectangle {
     id: root
 
-    readonly property int leadingInset: 3
-    readonly property int trailingInset: 2
+    property bool inset: false
+    readonly property real frameWidth: border.width + (inset ? insetBorder.border.width : 0)
 
-    color: Theme.menuBorder
-    border.color: Theme.menuFrameShadow
+    color: Theme.surface
+    border.color: Theme.menuFrameHighlight
+    border.width: Theme.borderWidth
 
     Rectangle {
+        id: insetBorder
+        visible: root.inset
         anchors.fill: parent
-        anchors.margins: 1
-        color: Theme.menuFrameHighlight
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.leftMargin: root.leadingInset - 1
-            anchors.topMargin: root.leadingInset - 1
-            anchors.rightMargin: root.trailingInset - 1
-            anchors.bottomMargin: root.trailingInset - 1
-            color: Theme.menuFrameShadow
-
-            Rectangle {
-                anchors.fill: parent
-                anchors.margins: 1
-                color: Theme.menuSurface
-            }
-        }
+        anchors.margins: root.border.width
+        color: "transparent"
+        border.color: Theme.menuFrameInset
+        border.width: 1
     }
 }

@@ -15,7 +15,8 @@ Scope {
             id: panel
             required property ShellScreen modelData
             screen: modelData
-            edge: Edges.Left
+            screenEdge: Edges.Bottom
+            alignment: Common.Start
             layerNamespace: "qs-left"
             pinned: root.pinned
             forceShow: root.forceShow

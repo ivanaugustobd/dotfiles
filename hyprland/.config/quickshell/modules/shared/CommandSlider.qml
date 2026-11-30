@@ -18,18 +18,23 @@ Slider {
         x: root.leftPadding + thumb.width / 2
         y: root.topPadding + (root.availableHeight - height) / 2
         width: Math.max(0, root.availableWidth - thumb.width)
+        height: implicitHeight
         scale: root.mirrored ? -1 : 1
         fraction: root.position
+        animateFill: false
+        border.color: root.visualFocus ? Theme.focusRing : Theme.menuBorder
     }
 
     handle: Rectangle {
         id: thumb
-        x: root.leftPadding + root.visualPosition * (root.availableWidth - width)
+
+        width: 8
+        height: 16
+        x: root.leftPadding + root.visualPosition * Math.max(0, root.availableWidth - width)
         y: root.topPadding + (root.availableHeight - height) / 2
-        implicitWidth: 6
-        implicitHeight: 14
-        color: root.enabled ? Theme.meterFull : Theme.mutedText
-        border.color: root.visualFocus || root.pressed ? Theme.focusRing : Theme.menuBorder
-        border.width: root.visualFocus ? 2 : 1
+        color: !root.enabled ? Theme.mutedText :
+            root.pressed || root.visualFocus ? Theme.menuSelectionEdge : Theme.menuSelectionText
+        border.color: Theme.menuSelection
+        border.width: 1
     }
 }

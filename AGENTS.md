@@ -1,7 +1,7 @@
 # Instructions for AI Agents
 
 ## Overview
-This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The main Stow packages are **general** (shared utilities), **hyprland** (Wayland desktop), **themes** (Soul Hackers), and **i3** (legacy X11 desktop).
+This repository is a collection of dotfiles for customizing a Linux desktop environment. Configurations are version-controlled via git and deployed to the system using GNU stow for symlink management. The main Stow packages are **general** (shared utilities), **hyprland** (Wayland desktop), and **i3** (legacy X11 desktop).
 
 ### Migration to Hyprland
 The desktop environment is currently being migrated from **i3 to Hyprland**. Treat Hyprland as the target for new desktop configuration work. The i3 configuration and X11-specific components documented below remain relevant during the transition; do not assume the migration is complete.
@@ -16,17 +16,20 @@ The desktop environment is currently being migrated from **i3 to Hyprland**. Tre
 - General modules own monitors, autostart, environment variables, shared variables, core settings, animations, gestures, keybindings, layouts, and application window rules.
 - `hyprland.d/features/` groups related keybindings, window rules, workspace rules, and layer rules by feature: screenshots and smart gaps. Workspace layout and grouping rules belong in `hyprland.d/layout.lua`.
 - Keep feature-specific settings together. Animation settings, including the global enable flag, belong in `animations.lua`.
-- Quickshell's `bars/` contains `Left.qml`, `Center.qml`, `Right.qml`, and their shared `Common.qml`. Each bar reveals on hover at its section of the bottom edge and peeks for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The center bar displays local time by default, toggles between time and date on click via `modules/Clock.qml`, and peeks for one minute at the start of each hour. The right bar includes a PipeWire volume applet with scroll-to-adjust, middle-click mute, and a popup for volume and output selection.
+- The power menu uses one `modules/PowerConfirmation.qml` widget for Log Out, Reboot, and Shutdown. The Type C confirmation opens at the center of the triggering screen, uses the selected entry’s label as the question, and focuses No by default.
+- Quickshell's `bars/` contains `Left.qml`, `Center.qml`, `Right.qml`, and their shared `Common.qml`. Set `screenEdge` and `alignment` on `Common` to place a bar on any screen edge. The clock is bottom-center, the workspace bar is bottom-left, and the tray is bottom-right. Each bar reveals on hover at its section of the configured edge and peeks for 10 seconds when the active workspace is empty at shell startup, after a workspace switch, or after its last window closes. The workspace bar also peeks on switches to occupied workspaces, and the tray bar peeks when an icon is added or removed. The center bar displays local time by default, toggles between time and date on click via `modules/Clock.qml`, and appears at the start of each hour and stays visible until the pointer hovers over it and leaves. The right bar has separate PipeWire volume applets for output and input audio. Scroll over either applet to adjust its volume, middle-click to toggle mute, or open its popup for volume, mute, and device selection through `modules/AudioControls.qml`.
 
 ### Hyprland Notifications
 
-- Quickshell serves desktop notifications through `modules/Notifications.qml`. Run one notification server per session so Quickshell can own `org.freedesktop.Notifications`.
+- Quickshell serves desktop notifications through `modules/Notifications.qml`. Run one notification server per session so Quickshell can own `org.freedesktop.Notifications`. Notifications with a zero timeout stay until dismissed or recalled at every urgency. Other notifications auto-dismiss after 5 seconds for low urgency, 15 seconds for normal urgency, and 60 seconds for critical urgency.
 - `modules/VolumeOsd.qml` shows output and input volume or mute changes from PipeWire. The audio output and microphone mute keys also call its IPC targets so the gauge appears after each key press. The gauge and volume slider share `modules/shared/CommandMeter.qml`.
 
 ### Desktop Themes
 
-- Stow the top-level `themes/` package alongside `general` and `hyprland`.
-- Hyprland loads `hyprland.d/soul-hackers.lua` from the merged Stow target for window borders and group tabs. Quickshell loads `Theme.qml` alongside `shell.qml` for Soul Hackers colors. The launcher, power menu, and volume applet use the command-menu frame, heading, typography, and selection rows in `modules/shared/`, imported as `qs.modules.shared`. Keep menu colors, font, and row height in `Theme.qml`.
+- `themes/` is a standalone theme library. Each custom theme has its own directory named for its stable lowercase hyphenated ID, with `palette.json`, an `apps/` directory for application packs, and any shared assets. Keep `palette.json` limited to theme metadata and shared color roles, including a stable lowercase hyphenated ID for tooling. Store application-specific settings in the corresponding `apps/<app>/` pack. The `general` and `hyprland` Stow packages link to the assets they use.
+- Keep visual references in the theme’s `reference/` directory, such as `themes/soul-hackers/reference/`. Review the relevant images before making theme changes.
+- Soul Hackers command menus and conversation panels use translucent backgrounds. Apply alpha to the background colors so text, borders, and focus indicators stay opaque.
+- Hyprland loads `hyprland.d/soul-hackers.lua` through the link in the `hyprland` package for window borders and group tabs. Quickshell loads `Theme.qml` alongside `shell.qml` for Soul Hackers colors. The launcher, power menu, and volume applet use the command-menu frame, heading, typography, and selection rows in `modules/shared/`, imported as `qs.modules.shared`. Keep menu colors, font, and row height in `Theme.qml`.
 - Hyprlock, Foot, GTK, Qt, and the chat presets use Soul Hackers colors over black backgrounds where the application supports them. See the inventory and palette links in `README.md`.
 
 ### Hyprland Screenshots

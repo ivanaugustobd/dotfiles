@@ -48,11 +48,12 @@ Row {
 
             readonly property var meta: root.metaFor(modelData)
             readonly property bool focused: modelData.focused
+            readonly property bool highlighted: focused || pointer.containsMouse
             readonly property bool urgent: modelData.urgent === true
 
             implicitWidth: implicitHeight + (focused ? nameText.implicitWidth + 6 * root.sizeMultiplier : 0)
             implicitHeight: 22 * root.sizeMultiplier
-            color: focused ? Theme.menuSelection : urgent ? Theme.urgent : Theme.inactiveBackground
+            color: highlighted ? Theme.menuSelection : "transparent"
 
             Text {
                 id: iconText
@@ -60,7 +61,7 @@ Row {
                 anchors.leftMargin: (parent.height - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 text: meta.icon
-                color: focused ? Theme.menuSelectionText : urgent ? Theme.urgentText : Theme.mutedText
+                color: highlighted ? Theme.menuSelectionText : Theme.menuText
                 // Nerd Font — change if you use a different one
                 font.family: "Symbols Nerd Font"
                 font.pixelSize: 14 * root.sizeMultiplier
@@ -79,8 +80,19 @@ Row {
                 font.pixelSize: 12 * root.sizeMultiplier
             }
 
+            Rectangle {
+                visible: urgent && !highlighted
+                anchors { top: parent.top; right: parent.right; margins: 3 }
+                width: 3
+                height: 3
+                radius: 1
+                color: Theme.urgent
+            }
+
             MouseArea {
+                id: pointer
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${modelData.id} })`)
             }

@@ -1,0 +1,77 @@
+/* Soul Hackers colors over the stock GTK 3 Adwaita Dark style. */
+@define-color theme_bg_color #000000;
+@define-color theme_base_color #000000;
+@define-color theme_unfocused_bg_color #000000;
+@define-color theme_unfocused_base_color #000000;
+@define-color theme_selected_bg_color #007ac5;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_unfocused_selected_bg_color #080d2c;
+@define-color theme_unfocused_selected_fg_color #a8bde0;
+
+window.background, window.background:backdrop,
+dialog, dialog:backdrop,
+menubar, menubar:backdrop, .menubar, .menubar:backdrop {
+  background-color: @theme_bg_color;
+}
+
+/* Match tabbed panels to the surrounding window surface. */
+notebook > header,
+notebook > header:backdrop,
+notebook > stack:not(:only-child),
+notebook > stack:not(:only-child):backdrop {
+  background-color: @theme_bg_color;
+}
+
+notebook > header > tabs > tab:checked {
+  font-weight: bold;
+}
+
+dialog headerbar, window.dialog headerbar {
+  background-color: @theme_bg_color;
+  background-image: none;
+}
+
+.view, iconview, textview text, entry {
+  background-color: @theme_base_color;
+}
+
+.view:selected, iconview:selected, selection {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+.view:selected:backdrop, iconview:selected:backdrop, selection:backdrop {
+  background-color: @theme_unfocused_selected_bg_color;
+  color: @theme_unfocused_selected_fg_color;
+}
+
+/* Command menu styling for popup menus and submenus. */
+menu {
+  background-color: rgba(3, 13, 96, 0.85);
+  background-image: none;
+  color: #fdfdfd;
+  border: 2px solid #28477d;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px #4471c2;
+  padding: 4px;
+}
+
+menu menuitem {
+  color: #fdfdfd;
+  border-radius: 0;
+}
+
+menu menuitem:hover:not(:disabled),
+menu menuitem:selected:not(:disabled) {
+  background-color: #0154c4;
+  background-image: none;
+  color: #50fdfb;
+}
+
+menu menuitem:disabled {
+  color: #818195;
+}
+
+menu separator {
+  background-color: #4471c2;
+}

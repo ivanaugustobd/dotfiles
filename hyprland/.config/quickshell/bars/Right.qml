@@ -19,6 +19,10 @@ Scope {
         return panels.instances.find(panel => panel.screen === screen)?.bottomClearance ?? 0;
     }
 
+    function maximumBottomClearance(screen: ShellScreen): int {
+        return panels.instances.find(panel => panel.screen === screen)?.maximumBottomClearance ?? 0;
+    }
+
     Variants {
         id: panels
         model: Quickshell.screens
@@ -27,11 +31,12 @@ Scope {
             id: panel
             required property ShellScreen modelData
             screen: modelData
-            edge: Edges.Right
+            screenEdge: Edges.Bottom
+            alignment: Common.End
             layerNamespace: "qs-right"
             pinned: root.pinned
             forceShow: root.forceShow
-            keepOpen: power.menuOpen || volume.menuOpen
+            keepOpen: power.menuOpen || outputVolume.menuOpen || inputVolume.menuOpen
 
             content: [
                 TrayIcons {
@@ -59,14 +64,14 @@ Scope {
                     }
 
                     background: Rectangle {
-                        color: dnd.hovered || root.doNotDisturb
+                        color: dnd.hovered || dnd.visualFocus || dnd.down
                             ? Theme.menuSelection : "transparent"
                     }
 
                     contentItem: Text {
                         text: root.doNotDisturb ? "\uF1F6" : "\uF0F3"
-                        color: dnd.hovered || root.doNotDisturb
-                            ? Theme.menuSelectionText : Theme.mutedText
+                        color: dnd.hovered || dnd.visualFocus || dnd.down
+                            ? Theme.menuSelectionText : Theme.menuText
                         font.family: "Symbols Nerd Font"
                         font.pixelSize: 16 * panel.sizeMultiplier
                         horizontalAlignment: Text.AlignHCenter
@@ -74,7 +79,13 @@ Scope {
                     }
                 },
                 VolumeApplet {
-                    id: volume
+                    id: inputVolume
+                    input: true
+                    sizeMultiplier: panel.sizeMultiplier
+                },
+                VolumeApplet {
+                    id: outputVolume
+                    input: false
                     sizeMultiplier: panel.sizeMultiplier
                 },
                 PowerMenu {

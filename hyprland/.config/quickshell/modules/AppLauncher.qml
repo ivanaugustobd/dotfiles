@@ -25,7 +25,7 @@ PanelWindow {
         });
     }
 
-    visible: false
+    visible: launcherPop.presented
     implicitWidth: 280
     implicitHeight: menu.implicitHeight
     color: "transparent"
@@ -39,7 +39,7 @@ PanelWindow {
         if (!app)
             return;
 
-        root.visible = false;
+        launcherPop.opened = false;
         if (app.runInTerminal) {
             Quickshell.execDetached({
                 command: [root.terminal, ...app.command],
@@ -53,8 +53,8 @@ PanelWindow {
     IpcHandler {
         target: "launcher"
         function toggle(): void {
-            if (root.visible) {
-                root.visible = false;
+            if (launcherPop.opened) {
+                launcherPop.opened = false;
                 return;
             }
 
@@ -63,77 +63,117 @@ PanelWindow {
             search.clear();
             results.currentIndex = root.matches.length ? 0 : -1;
             results.positionViewAtBeginning();
-            root.visible = true;
+            launcherPop.opened = true;
             search.forceActiveFocus();
         }
     }
 
     HyprlandFocusGrab {
         windows: [root]
-        active: root.visible
-        onCleared: root.visible = false
+        active: launcherPop.opened
+        onCleared: launcherPop.opened = false
     }
 
-    CommandMenu {
-        id: menu
+    Shortcut {
+        sequence: "Escape"
+        enabled: launcherPop.opened
+        autoRepeat: false
+        onActivated: launcherPop.opened = false
+    }
+
+    PopTransition {
+        id: launcherPop
         anchors.fill: parent
-        title: "Apps"
-        surfaceColor: Theme.widgetPopupSurface
 
-        TextInput {
-            id: search
-            width: parent.width
-            height: Theme.menuRowHeight
-            leftPadding: 8
-            rightPadding: 8
-            verticalAlignment: TextInput.AlignVCenter
-            clip: true
-            color: Theme.menuText
-            font.family: Theme.menuFont
-            font.pixelSize: 14
-            font.capitalization: Font.AllUppercase
-            Accessible.name: "Search apps"
+        CommandMenu {
+            id: menu
+            anchors.fill: parent
+            title: "Apps"
 
-            onTextChanged: {
-                results.currentIndex = root.matches.length ? 0 : -1;
-                results.positionViewAtBeginning();
+            TextInput {
+                id: search
+                width: parent.width
+                height: Theme.menuRowHeight
+                leftPadding: 8
+                rightPadding: 8
+                verticalAlignment: TextInput.AlignVCenter
+                clip: true
+                color: Theme.menuText
+                font.family: Theme.menuFont
+                font.pixelSize: 14
+                font.capitalization: Font.AllUppercase
+                Accessible.name: "Search apps"
+
+                CommandText {
+                    anchors.fill: parent
+                    leftPadding: search.leftPadding
+                    visible: search.text.length === 0 && !search.inputMethodComposing
+                    text: "Type to search.."
+                    color: Theme.mutedText
+                }
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: 1
+                    color: Theme.menuBorder
+                }
+
+                onTextChanged: {
+                    results.currentIndex = root.matches.length ? 0 : -1;
+                    results.positionViewAtBeginning();
+                }
+                onAccepted: root.launch(results.currentIndex)
+
+                Keys.onUpPressed: results.moveSelection(-1)
+                Keys.onDownPressed: results.moveSelection(1)
             }
-            onAccepted: root.launch(results.currentIndex)
 
-            Keys.onEscapePressed: root.visible = false
-            Keys.onUpPressed: results.decrementCurrentIndex()
-            Keys.onDownPressed: results.incrementCurrentIndex()
-        }
+            ListView {
+                id: results
+                width: parent.width
+                height: Math.max(1, Math.min(count, 7)) * Theme.menuRowHeight
+                clip: true
+                model: root.matches
+                boundsBehavior: Flickable.StopAtBounds
 
-        ListView {
-            id: results
-            width: parent.width
-            height: Math.max(1, Math.min(count, 7)) * Theme.menuRowHeight
-            clip: true
-            model: root.matches
-            keyNavigationWraps: true
-            boundsBehavior: Flickable.StopAtBounds
+                function moveSelection(direction: int): void {
+                    if (count <= 1)
+                        return;
 
-            CommandText {
-                anchors.left: parent.left
-                anchors.leftMargin: 8
-                anchors.verticalCenter: parent.verticalCenter
-                visible: results.count === 0
-                text: "NO MATCHES"
-                color: Theme.mutedText
-            }
+                    const next = currentIndex + direction;
+                    if (next < 0) {
+                        currentIndex = count - 1;
+                        positionViewAtEnd();
+                    } else if (next >= count) {
+                        currentIndex = 0;
+                        positionViewAtBeginning();
+                    } else {
+                        currentIndex = next;
+                    }
+                }
 
-            delegate: CommandRow {
-                required property DesktopEntry modelData
-                required property int index
+                CommandText {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: results.count === 0
+                    text: "NO MATCHES"
+                    color: Theme.mutedText
+                }
 
-                width: ListView.view.width
-                text: modelData.name
-                iconSource: Quickshell.iconPath(modelData.icon, "application-x-executable")
-                selected: ListView.isCurrentItem
-                focusPolicy: Qt.NoFocus
-                hoverEnabled: false
-                onClicked: root.launch(index)
+                delegate: CommandRow {
+                    required property DesktopEntry modelData
+                    required property int index
+
+                    width: ListView.view.width
+                    text: modelData.name
+                    iconSource: Quickshell.iconPath(modelData.icon, "application-x-executable")
+                    selected: ListView.isCurrentItem
+                    focusPolicy: Qt.NoFocus
+                    hoverEnabled: false
+                    onClicked: root.launch(index)
+                }
             }
         }
     }

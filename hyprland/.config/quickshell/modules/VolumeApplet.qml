@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Services.Pipewire
 
@@ -10,36 +9,44 @@ Rectangle {
     id: root
 
     required property real sizeMultiplier
+    required property bool input
     readonly property bool menuOpen: menu.visible
-    readonly property PwNode sink: Pipewire.defaultAudioSink
-    readonly property PwNodeAudio audio: sink?.ready ? sink.audio : null
+    readonly property string direction: input ? "Input" : "Output"
+    readonly property PwNode node: input ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink
+    readonly property PwNodeAudio audio: node?.ready ? node.audio : null
     readonly property int percent: Math.round((audio?.volume ?? 0) * 100)
     readonly property string icon: {
+        if (input)
+            return "\uF130"
+
+        const properties = node?.properties ?? {}
+        const deviceLabel = [node?.description, node?.nickname,
+            properties["device.form-factor"], properties["device.icon-name"]].join(" ")
+        if (/headphones?|headsets?|earbuds?|earphones?|\bbuds?\d*\b|airpods/i.test(deviceLabel))
+            return "\uF025"
+        if (!/speakers?/i.test(deviceLabel)
+            && (properties["device.api"] === "bluez5" || node?.name.startsWith("bluez_output.")))
+            return "\uF293"
+
         if (!audio || audio.muted || percent === 0)
             return "\uF026"
         if (percent < 34)
             return "\uF027"
         return "\uF028"
     }
-    readonly property var outputs: Pipewire.nodes.values.filter(node =>
-        node.isSink && !node.isStream && node.audio
-    ).map(node => ({
-        node: node,
-        label: node.description || node.nickname || node.name
-    }))
 
     implicitWidth: implicitHeight
     implicitHeight: 22 * sizeMultiplier
     color: pointer.containsMouse || menuOpen ? Theme.menuSelection : "transparent"
 
     PwObjectTracker {
-        objects: root.sink ? [root.sink] : []
+        objects: root.node ? [root.node] : []
     }
 
     Text {
         anchors.centerIn: parent
         text: root.icon
-        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.mutedText
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.menuText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 16 * root.sizeMultiplier
     }
@@ -48,7 +55,7 @@ Rectangle {
         anchors { right: parent.right; bottom: parent.bottom }
         visible: root.audio?.muted ?? false
         text: "\uF00D"
-        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.mutedText
+        color: pointer.containsMouse || root.menuOpen ? Theme.menuSelectionText : Theme.menuText
         font.family: "Symbols Nerd Font"
         font.pixelSize: 8 * root.sizeMultiplier
     }
@@ -80,11 +87,12 @@ Rectangle {
     CommandTooltip {
         target: root
         hovering: pointer.containsMouse && !pointer.pressed && !root.menuOpen
-        text: !root.audio ? "No audio output" : root.audio.muted ? "Output muted" : root.percent + "%"
+        text: !root.audio ? "No audio " + root.direction.toLowerCase()
+            : root.direction + (root.audio.muted ? " muted" : " · " + root.percent + "%")
     }
 
     Accessible.role: Accessible.Button
-    Accessible.name: "Audio controls"
+    Accessible.name: root.direction + " audio controls"
     Accessible.onPressAction: menu.toggleMenu()
 
     SlidingPopup {
@@ -98,89 +106,20 @@ Rectangle {
         CommandMenu {
             id: commands
             anchors.fill: parent
-            title: "Audio"
-            surfaceColor: Theme.widgetPopupSurface
+            title: "Audio " + root.direction
+            headingStatus: (root.audio
+                ? root.percent + "%" + (root.audio.muted ? " · Muted" : "")
+                : "Unavailable") + " ·"
+            headingIcon: root.icon
 
-            CommandText {
+            AudioControls {
                 width: commands.availableWidth
-                height: Theme.menuRowHeight
-                leftPadding: 8
-                rightPadding: 8
-                text: !root.audio ? "No audio output" :
-                    root.audio.muted ? "Volume · " + root.percent + "% (muted)" : "Volume · " + root.percent + "%"
-            }
-
-            CommandSlider {
-                x: 8
-                width: commands.availableWidth - 16
-                enabled: root.audio !== null
-                to: 100
-                stepSize: 1
-                value: root.percent
-                onMoved: {
-                    if (root.audio)
-                        root.audio.volume = value / 100
-                }
-                Accessible.name: "Output volume"
-            }
-
-            CommandText {
-                width: commands.availableWidth
-                height: Theme.menuRowHeight
-                leftPadding: 8
-                text: "Output device"
-            }
-
-            ComboBox {
-                id: outputPicker
-                width: commands.availableWidth
-                height: Theme.menuRowHeight + 4
-                palette.dark: Theme.menuText
-                enabled: count > 0
-                model: root.outputs
-                textRole: "label"
-                currentIndex: root.outputs.findIndex(output => output.node === root.sink)
-                onActivated: index => Pipewire.preferredDefaultAudioSink = root.outputs[index].node
-                Accessible.name: "Output device"
-
-                HoverHandler {
-                    cursorShape: Qt.PointingHandCursor
-                }
-
-                contentItem: CommandText {
-                    leftPadding: 8
-                    rightPadding: 8
-                    text: outputPicker.displayText
-                }
-
-                delegate: CommandRow {
-                    required property var modelData
-                    required property int index
-
-                    width: ListView.view.width
-                    text: modelData.label
-                    selected: outputPicker.highlightedIndex === index
-                }
-            }
-
-            Row {
-                width: commands.availableWidth
-                spacing: 8
-
-                DialogueAction {
-                    width: (parent.width - parent.spacing) / 2
-                    enabled: root.audio !== null
-                    text: root.audio?.muted ? "Unmute" : "Mute"
-                    onClicked: root.audio.muted = !root.audio.muted
-                }
-
-                DialogueAction {
-                    width: (parent.width - parent.spacing) / 2
-                    text: "Sound settings"
-                    onClicked: {
-                        menu.closeMenu()
-                        Quickshell.execDetached(["pavucontrol"])
-                    }
+                input: root.input
+                node: root.node
+                actionTopPadding: commands.bottomFrameGap
+                onSettingsRequested: {
+                    menu.closeMenu()
+                    Quickshell.execDetached(["pavucontrol"])
                 }
             }
         }

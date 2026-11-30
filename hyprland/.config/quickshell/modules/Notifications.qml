@@ -12,15 +12,17 @@ Scope {
     id: root
 
     required property int bottomMargin
+    required property int maximumBottomMargin
     required property bool doNotDisturb
     readonly property ShellScreen screen: popup.screen
-    readonly property var windows: Hyprland.toplevels.values
     property var cards: []
 
     onDoNotDisturbChanged: {
         if (doNotDisturb) {
-            for (const card of cards)
-                card.notice?.expire();
+            for (const card of cards) {
+                if (!card.persistent)
+                    card.notice?.expire();
+            }
         }
     }
 
@@ -48,13 +50,14 @@ Scope {
         const candidates = Array.from(new Set(identities), identity => [identity]);
         // Some senders use a name that differs from their desktop entry and window class.
         const aliases = [
+            ["slack", "com.slack.slack"],
             ["chatgpt", "codex", "codex desktop", "com.openai.chatgpt"],
             ["signal", "signal desktop", "signal-desktop", "org.signal.signal"],
         ];
         candidates.push(...aliases.filter(group => group.some(alias => identities.includes(alias))));
 
         for (const classes of candidates) {
-            const matches = windows.filter(window => {
+            const matches = Hyprland.toplevels.values.filter(window => {
                 const client = window.lastIpcObject;
                 return window.workspace && client && client.acceptsInput !== false
                     && (classes.includes(appIdentity(client.class ?? ""))
@@ -64,8 +67,8 @@ Scope {
                 continue;
 
             const window = matches.find(match => match === Hyprland.activeToplevel) ?? matches[0];
-            // The notification identifies an app, so different workspaces are ambiguous.
-            if (matches.every(match => match.workspace === window.workspace)) {
+            // Keep an already focused match, otherwise require a single destination workspace.
+            if (window === Hyprland.activeToplevel || matches.every(match => match.workspace === window.workspace)) {
                 const address = window.lastIpcObject.address;
                 if (/^0x[0-9a-f]+$/i.test(address))
                     Hyprland.dispatch(`hl.dsp.focus({ window = "address:${address}" })`);
@@ -80,7 +83,7 @@ Scope {
         imageSupported: true
 
         onNotification: notification => {
-            if (root.doNotDisturb)
+            if (root.doNotDisturb && notification.expireTimeout !== 0)
                 return;
 
             if (root.cards.length === 0) {
@@ -101,8 +104,8 @@ Scope {
         anchors { bottom: true; right: true }
         margins.right: 5
         implicitWidth: 360
-        // Resize with the clearance so the layer surface updates even when only the offset changes.
-        implicitHeight: stack.implicitHeight + root.bottomMargin
+        // Reserve room for the fully revealed tray so its animation only moves the cards.
+        implicitHeight: stack.implicitHeight + root.maximumBottomMargin
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         mask: Region { item: stack }
@@ -111,8 +114,9 @@ Scope {
 
         Column {
             id: stack
+            y: root.maximumBottomMargin - root.bottomMargin
             width: parent.width
-            spacing: 6
+            spacing: 10
 
             Component {
                 id: notificationCard
@@ -122,7 +126,19 @@ Scope {
                     required property Notification notice
 
                     readonly property bool critical: notice?.urgency === NotificationUrgency.Critical
-                    readonly property int cornerRadius: 7
+                    readonly property bool lowPriority: notice?.urgency === NotificationUrgency.Low
+                    readonly property color frameColor: critical ? Theme.notificationUrgentBorder : Theme.notificationBorder
+                    readonly property color titleColor: critical ? Theme.notificationUrgent : Theme.notificationSource
+                    readonly property color messageColor: critical ? Theme.notificationUrgent
+                        : lowPriority ? Theme.notificationLowText : Theme.notificationText
+                    readonly property bool persistent: notice?.expireTimeout === 0
+                    readonly property int timeoutMs: {
+                        if (persistent)
+                            return 0;
+                        if (critical)
+                            return 60000;
+                        return lowPriority ? 5000 : 15000;
+                    }
                     property bool closing
                     readonly property int stackIndex: root.cards.indexOf(card)
                     readonly property bool shown: !closing && stackIndex >= 0
@@ -133,32 +149,28 @@ Scope {
                     layer.enabled: fade.running
                     width: stack.width
                     padding: 12
-                    topPadding: 1
+                    topPadding: 0
                     implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
 
                     Behavior on opacity {
                         NumberAnimation {
                             id: fade
-                            duration: 200
+                            duration: 300
                             easing.type: Easing.InOutQuad
                         }
                     }
 
                     onOpacityChanged: {
-                        if (closing && opacity === 0)
+                        if (closing && opacity === 0 && stackIndex >= 0)
                             root.removeCard(card);
                     }
 
-                    // Keep the notification contents available until the card finishes fading.
                     RetainableLock {
                         object: card.notice
                         locked: true
                     }
 
                     background: Rectangle {
-                        radius: card.cornerRadius
-                        border.color: card.critical ? Theme.notificationUrgent : Theme.notificationBorder
-
                         color: Theme.notificationSurface
                     }
 
@@ -171,8 +183,9 @@ Scope {
 
                     Timer {
                         id: expiry
-                        interval: card.notice?.urgency === NotificationUrgency.Low ? 5000 : 15000
-                        running: card.notice !== null && !card.closing && !card.critical && !hover.hovered
+                        interval: card.timeoutMs
+                        running: card.notice !== null && !card.closing && card.timeoutMs > 0
+                            && (card.critical || !hover.hovered)
                         onTriggered: card.notice?.expire()
                     }
 
@@ -205,61 +218,77 @@ Scope {
                         spacing: 10
 
                         Rectangle {
-                            x: 1 - card.leftPadding
-                            width: card.width - 2
-                            height: 19
-                            color: Theme.notificationTitleStrip
-                            topLeftRadius: card.cornerRadius - 1
-                            topRightRadius: card.cornerRadius - 1
+                            x: -card.leftPadding
+                            width: card.width
+                            height: 22
+                            color: card.critical ? Theme.notificationUrgentStrip : Theme.notificationTitleStrip
 
-                            DialogueText {
-                                anchors.fill: parent
-                                anchors.leftMargin: card.leftPadding - 1
-                                anchors.rightMargin: card.rightPadding - 1
-                                color: card.critical ? Theme.notificationUrgent : Theme.notificationSource
-                                font.pixelSize: 12
-                                font.weight: Font.DemiBold
-                                font.capitalization: Font.AllUppercase
-                                font.letterSpacing: 1
-                                horizontalAlignment: Text.AlignRight
-                                verticalAlignment: Text.AlignVCenter
-                                text: (card.critical ? "Urgent · " : "") + (card.notice?.appName || "Notification")
+                            Rectangle {
+                                width: parent.width
+                                height: 1
+                                color: card.frameColor
                             }
-                        }
 
-                        Row {
-                            width: dialogue.width
-                            spacing: 10
+                            Rectangle {
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                height: 2
+                                gradient: Gradient {
+                                    orientation: Gradient.Horizontal
+                                    GradientStop { position: 0; color: card.titleColor }
+                                    GradientStop { position: 1; color: card.frameColor }
+                                }
+                            }
 
                             IconImage {
                                 id: icon
                                 readonly property string appIcon: card.notice?.appIcon ?? ""
 
-                                visible: source.toString() !== ""
-                                implicitSize: 40
+                                anchors.right: parent.right
+                                anchors.rightMargin: card.rightPadding
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: status === Image.Ready
+                                implicitSize: 14
                                 source: card.notice?.image || (appIcon ? Quickshell.iconPath(appIcon, true) : "")
                             }
 
-                            Column {
-                                width: parent.width - (icon.visible ? icon.width + parent.spacing : 0)
-                                spacing: 3
+                            DialogueText {
+                                anchors.left: parent.left
+                                anchors.leftMargin: card.leftPadding
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - card.leftPadding - card.rightPadding
+                                    - (icon.visible ? icon.width + 4 : 0)
+                                color: card.titleColor
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 1
+                                elide: Text.ElideRight
+                                text: (card.critical ? "Urgent · " : "") + (card.notice?.appName || "Notification")
+                            }
+                        }
 
-                                DialogueText {
-                                    visible: text !== ""
-                                    width: parent.width
-                                    font.weight: Font.DemiBold
-                                    wrapMode: Text.Wrap
-                                    maximumLineCount: 2
-                                    text: card.notice?.summary ?? ""
-                                }
+                        Column {
+                            width: dialogue.width
+                            spacing: 3
 
-                                DialogueText {
-                                    visible: text !== ""
-                                    width: parent.width
-                                    wrapMode: Text.Wrap
-                                    maximumLineCount: 4
-                                    text: card.notice?.body ?? ""
-                                }
+                            DialogueText {
+                                visible: text !== ""
+                                width: parent.width
+                                color: card.messageColor
+                                font.weight: Font.DemiBold
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 2
+                                text: card.notice?.summary ?? ""
+                            }
+
+                            DialogueText {
+                                visible: text !== ""
+                                width: parent.width
+                                color: card.messageColor
+                                wrapMode: Text.Wrap
+                                maximumLineCount: 4
+                                text: card.notice?.body ?? ""
                             }
                         }
 
@@ -281,6 +310,7 @@ Scope {
                                 delegate: DialogueAction {
                                     required property NotificationAction modelData
 
+                                    framed: false
                                     width: actionGrid.choiceWidth
                                     enabled: !card.closing
                                     text: modelData.text || "Open"

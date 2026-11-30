@@ -15,15 +15,14 @@ Scope {
             id: panel
             required property ShellScreen modelData
             screen: modelData
-            edge: 0
+            screenEdge: Edges.Bottom
             layerNamespace: "qs-center"
-            horizontalContentPadding: 4 * sizeMultiplier
             pinned: root.pinned
             forceShow: root.forceShow
 
             content: Clock {
                 sizeMultiplier: panel.sizeMultiplier
-                onHourChanged: panel.peekFor(60000)
+                onHourRolledOver: panel.revealUntilHoverLeaves()
             }
         }
     }

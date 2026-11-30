@@ -1,0 +1,40 @@
+/* Command menu styling for Qt Widgets popup menus. */
+QMenu {
+    background-color: rgba(3, 13, 96, 217);
+    color: #fdfdfd;
+    border: 2px solid #28477d;
+    border-top-color: #4471c2;
+    border-left-color: #4471c2;
+    padding: 4px;
+}
+
+QMenu::item:selected:enabled {
+    background-color: #0154c4;
+    color: #50fdfb;
+}
+
+QMenu::item:disabled {
+    color: #818195;
+}
+
+QMenu::separator {
+    height: 1px;
+    margin: 3px 5px;
+    background-color: #4471c2;
+}
+
+QTabWidget,
+QTabWidget::pane,
+QTabWidget QWidget,
+QTabBar::tab {
+    background-color: #000000;
+}
+
+QTabBar::tab {
+    padding: 4px 10px;
+    border-bottom: 2px solid #080d2c;
+}
+
+QTabBar::tab:selected {
+    border-bottom-color: #007ac5;
+}
